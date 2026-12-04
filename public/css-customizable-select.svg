@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+	<title id="title">Customizable select</title>
+	<desc id="desc">A styled select showing In review, with its open list of four statuses and a checkmark next to the selected one.</desc>
+
+	<rect width="1200" height="630" fill="hsl(32, 100%, 97%)" />
+
+	<g font-family="Arial, sans-serif">
+		<rect x="380" y="118" width="440" height="70" rx="14" fill="#111" />
+		<rect x="380" y="110" width="440" height="70" rx="14" fill="white" stroke="#111" stroke-width="3" />
+		<circle cx="422" cy="145" r="11" fill="#8b4fd6" />
+		<text x="448" y="155" fill="#111" font-size="30" font-weight="700">In review</text>
+		<path d="M768 138l14 14l14 -14" fill="none" stroke="deeppink" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+
+		<rect x="380" y="208" width="440" height="340" rx="14" fill="#111" />
+		<rect x="380" y="200" width="440" height="340" rx="14" fill="white" stroke="#111" stroke-width="3" />
+
+		<rect x="394" y="366" width="412" height="76" rx="10" fill="hsl(330, 100%, 94%)" />
+
+		<g font-size="26" fill="#111">
+			<circle cx="424" cy="244" r="10" fill="#7d8394" />
+			<text x="448" y="252">To do</text>
+			<circle cx="424" cy="320" r="10" fill="#e3a21a" />
+			<text x="448" y="328">In progress</text>
+			<circle cx="424" cy="396" r="10" fill="#8b4fd6" />
+			<text x="448" y="404" font-weight="700">In review</text>
+			<circle cx="424" cy="472" r="10" fill="#2f9e62" />
+			<text x="448" y="480">Done</text>
+		</g>
+
+		<g font-size="18" fill="#666">
+			<text x="448" y="276">Not started yet</text>
+			<text x="448" y="352">Someone is on it</text>
+			<text x="448" y="428">Waiting for approval</text>
+			<text x="448" y="504">Shipped to production</text>
+		</g>
+
+		<text x="764" y="414" fill="deeppink" font-size="34" font-weight="700">✓</text>
+	</g>
+</svg>

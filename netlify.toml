@@ -4,3 +4,14 @@
 
 [build.environment]
 	NODE_VERSION = "22"
+
+# The Tailwind article was replaced by the customizable select article (December 2026).
+[[redirects]]
+	from = "/blog/css-layer-scope-bugs-tailwind-prevents"
+	to = "/blog/css-customizable-select-without-javascript/"
+	status = 301
+
+[[redirects]]
+	from = "/blog/css-layer-scope-bugs-tailwind-prevents.md"
+	to = "/blog/css-customizable-select-without-javascript.md"
+	status = 301

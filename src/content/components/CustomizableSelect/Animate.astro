@@ -1,0 +1,114 @@
+---
+import './select-demo.css';
+import { highlight } from './code';
+import StatusOptions from './StatusOptions.astro';
+
+const code = highlight([
+	{ text: '::picker(select) {', groups: 's2' },
+	{ text: '\topacity: 0;', groups: 's2' },
+	{ text: '\ttranslate: 0 -0.5rem;', groups: 's2' },
+	{ text: '\ttransition:', groups: 's2' },
+	{ text: '\t\topacity 0.2s,', groups: 's2' },
+	{ text: '\t\ttranslate 0.2s,', groups: 's2' },
+	{ text: '\t\tdisplay 0.2s allow-discrete,', groups: 's2' },
+	{ text: '\t\toverlay 0.2s allow-discrete;', groups: 's2' },
+	{ text: '}', groups: 's2' },
+	'',
+	{ text: ':open::picker(select) {', groups: 's2' },
+	{ text: '\topacity: 1;', groups: 's2' },
+	{ text: '\ttranslate: 0;', groups: 's2' },
+	{ text: '}', groups: 's2' },
+	'',
+	{ text: '@starting-style {', groups: 's2' },
+	{ text: '\t:open::picker(select) {', groups: 's2' },
+	{ text: '\t\topacity: 0;', groups: 's2' },
+	{ text: '\t\ttranslate: 0 -0.5rem;', groups: 's2' },
+	{ text: '\t}', groups: 's2' },
+	{ text: '}', groups: 's2' },
+	'',
+	{ text: 'select::picker-icon {', groups: 's2' },
+	{ text: '\ttransition: rotate 0.2s;', groups: 's2' },
+	{ text: '}', groups: 's2' },
+	'',
+	{ text: 'select:open::picker-icon {', groups: 's2' },
+	{ text: '\trotate: 180deg;', groups: 's2' },
+	{ text: '}', groups: 's2' },
+]);
+---
+
+<section class="cs-demo cs-animate" aria-label="Animate the picker">
+	<p class="cs-demo__support">
+		Your browser does not support <code>appearance: base-select</code> yet, so the operating system
+		draws the picker and neither version animates.
+	</p>
+
+	<p class="cs-animate__motion">
+		Your system asks for reduced motion, so both versions open instantly here.
+	</p>
+
+	<fieldset class="cs-demo__controls">
+		<legend>Picker</legend>
+		<label><input type="radio" name="cs-animate" value="s1" /> Instant</label>
+		<label><input type="radio" name="cs-animate" value="s2" checked /> Fade and slide</label>
+	</fieldset>
+
+	<p class="cs-demo__instructions">Open and close the select in both versions.</p>
+
+	<div class="cs-demo__stage">
+		<div class="cs-card">
+			<p class="cs-card__title"><span class="cs-card__id">ISSUE-142</span>Fix the login redirect</p>
+			<div class="cs-field">
+				<label for="cs-animate-status">Status</label>
+				<StatusOptions id="cs-animate-status" class="cs-status cs-animate__select" />
+			</div>
+		</div>
+	</div>
+
+	<pre class="cs-code" aria-label="CSS for the picker animation"><code set:html={code} /></pre>
+</section>
+
+<style>
+	.cs-animate__motion {
+		display: none;
+		margin: 0;
+		font-size: 0.85rem;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.cs-animate__motion {
+			display: block;
+		}
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.cs-animate:has(input[value='s2']:checked) :global(.cs-animate__select::picker(select)) {
+			opacity: 0;
+			translate: 0 -0.5rem;
+			transition:
+				opacity 0.2s,
+				translate 0.2s,
+				display 0.2s allow-discrete,
+				overlay 0.2s allow-discrete;
+		}
+
+		.cs-animate:has(input[value='s2']:checked) :global(.cs-animate__select:open::picker(select)) {
+			opacity: 1;
+			translate: 0;
+		}
+
+		@starting-style {
+			.cs-animate:has(input[value='s2']:checked) :global(.cs-animate__select:open::picker(select)) {
+				opacity: 0;
+				translate: 0 -0.5rem;
+			}
+		}
+
+		.cs-animate:has(input[value='s2']:checked) :global(.cs-animate__select::picker-icon) {
+			transition: rotate 0.2s;
+		}
+
+		.cs-animate:has(input[value='s2']:checked) :global(.cs-animate__select:open::picker-icon) {
+			rotate: 180deg;
+		}
+	}
+</style>

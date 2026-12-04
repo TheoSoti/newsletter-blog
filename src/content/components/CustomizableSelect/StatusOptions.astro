@@ -1,0 +1,30 @@
+---
+import { defaultStatus, statuses } from './statuses';
+
+interface Props {
+	id: string;
+	class?: string;
+	name?: string;
+	/** Render the <button><selectedcontent> pair as the first child. */
+	button?: boolean;
+}
+
+const { id, class: className, name = 'status', button = true } = Astro.props;
+
+// The markup is built as a string on purpose: an HTML parser in "in select" mode
+// drops <button> and <span> children, and this keeps the output identical to the article.
+const options = statuses
+	.map(
+		(status) =>
+			`<option value="${status.value}"${status.value === defaultStatus ? ' selected' : ''}>` +
+			`<span class="cs-dot" style="--dot: ${status.color}" aria-hidden="true"></span> ` +
+			`<span class="cs-label">${status.label}</span><span class="sr-only">, </span> ` +
+			`<span class="cs-hint">${status.hint}</span>` +
+			`</option>`,
+	)
+	.join('');
+
+const inner = `${button ? '<button><selectedcontent></selectedcontent></button>' : ''}${options}`;
+---
+
+<select id={id} name={name} class={className} set:html={inner} />

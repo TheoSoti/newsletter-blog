@@ -1,0 +1,179 @@
+---
+import { statuses } from './statuses';
+
+const rowTop = (index: number) => 97 + index * 52;
+const checkedIndex = 2;
+
+const pins = [
+	{ n: 1, x: 30, y: 49 },
+	{ n: 2, x: 342, y: 49 },
+	{ n: 3, x: 180, y: 314 },
+	{ n: 4, x: 30, y: rowTop(3) + 26 },
+	{ n: 5, x: 30, y: rowTop(checkedIndex) + 26 },
+	{ n: 6, x: 342, y: rowTop(checkedIndex) + 26 },
+];
+---
+
+<figure class="cs-anatomy">
+	<svg
+		viewBox="0 0 372 334"
+		role="img"
+		aria-labelledby="cs-anatomy-title"
+		focusable="false"
+	>
+		<title id="cs-anatomy-title">An open customizable select with its six parts numbered</title>
+
+		<rect class="cs-anatomy__box" x="30" y="24" width="300" height="50" rx="10" />
+		<circle cx="56" cy="49" r="7" fill={statuses[checkedIndex].color} />
+		<text class="cs-anatomy__label" x="74" y="55">{statuses[checkedIndex].label}</text>
+		<path class="cs-anatomy__chevron" d="M300 45l7 7l7 -7" />
+
+		<rect class="cs-anatomy__box" x="30" y="88" width="300" height="226" rx="10" />
+		{
+			statuses.map((status, index) => (
+				<g>
+					{index === checkedIndex && (
+						<rect class="cs-anatomy__checked" x="38" y={rowTop(index)} width="284" height="52" rx="6" />
+					)}
+					<circle cx="58" cy={rowTop(index) + 19} r="6" fill={status.color} />
+					<text
+						class:list={['cs-anatomy__option', index === checkedIndex && 'cs-anatomy__option--checked']}
+						x="74"
+						y={rowTop(index) + 24}
+					>
+						{status.label}
+					</text>
+					<text class="cs-anatomy__hint" x="74" y={rowTop(index) + 42}>
+						{status.hint}
+					</text>
+				</g>
+			))
+		}
+		<text class="cs-anatomy__check" x="296" y={rowTop(checkedIndex) + 33}>✓</text>
+
+		{
+			pins.map((pin) => (
+				<g class="cs-anatomy__pin">
+					<circle cx={pin.x} cy={pin.y} r="13" />
+					<text x={pin.x} y={pin.y}>
+						{pin.n}
+					</text>
+				</g>
+			))
+		}
+	</svg>
+
+	<figcaption>
+		<ol class="cs-anatomy__legend">
+			<li><code>&lt;button&gt;</code> and <code>&lt;selectedcontent&gt;</code>: the closed select</li>
+			<li><code>::picker-icon</code>: the arrow</li>
+			<li><code>::picker(select)</code>: the popover that holds the options</li>
+			<li><code>option</code>: each choice</li>
+			<li><code>option:checked</code>: the selected choice</li>
+			<li><code>::checkmark</code>: the tick next to it</li>
+		</ol>
+	</figcaption>
+</figure>
+
+<style>
+	.cs-anatomy {
+		display: grid;
+		gap: 1rem;
+		justify-items: center;
+		margin: 1.5em 0 2em;
+		padding: 1.25rem 1rem;
+		border: 2px solid var(--border);
+		border-radius: 0.5rem;
+		background: var(--bg-light);
+	}
+
+	.cs-anatomy svg {
+		inline-size: min(100%, 26rem);
+		block-size: auto;
+		overflow: visible;
+		font-family: inherit;
+	}
+
+	.cs-anatomy__box {
+		fill: var(--bg-light);
+		stroke: var(--border);
+		stroke-width: 2;
+	}
+
+	.cs-anatomy__checked {
+		fill: color-mix(in srgb, deeppink 14%, var(--bg-light));
+	}
+
+	.cs-anatomy__label,
+	.cs-anatomy__option {
+		fill: var(--text);
+		font-size: 17px;
+	}
+
+	.cs-anatomy__label,
+	.cs-anatomy__option--checked {
+		font-weight: 700;
+	}
+
+	.cs-anatomy__hint {
+		fill: var(--small-text);
+		font-size: 13px;
+	}
+
+	.cs-anatomy__chevron {
+		fill: none;
+		stroke: deeppink;
+		stroke-width: 3;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	.cs-anatomy__check {
+		fill: deeppink;
+		font-size: 20px;
+		font-weight: 700;
+	}
+
+	.cs-anatomy__pin circle {
+		fill: deeppink;
+		stroke: var(--bg-light);
+		stroke-width: 3;
+	}
+
+	.cs-anatomy__pin text {
+		fill: white;
+		font-size: 14px;
+		font-weight: 700;
+		text-anchor: middle;
+		dominant-baseline: central;
+	}
+
+	.cs-anatomy figcaption {
+		inline-size: min(100%, 30rem);
+		color: var(--text);
+		font-size: 0.9rem;
+		text-align: start;
+	}
+
+	.cs-anatomy__legend {
+		display: grid;
+		gap: 0.3rem;
+		margin: 0;
+		padding-inline-start: 1.6rem;
+	}
+
+	.cs-anatomy__legend li::marker {
+		color: deeppink;
+		font-weight: 700;
+	}
+
+	@media (forced-colors: active) {
+		.cs-anatomy__pin circle {
+			fill: CanvasText;
+		}
+
+		.cs-anatomy__pin text {
+			fill: Canvas;
+		}
+	}
+</style>

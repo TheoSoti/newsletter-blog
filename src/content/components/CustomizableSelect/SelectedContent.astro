@@ -1,0 +1,78 @@
+---
+import './select-demo.css';
+import { highlight } from './code';
+import StatusOptions from './StatusOptions.astro';
+
+const html = highlight(
+	[
+		'<select>',
+		{ text: '\t<button>', groups: 's2 s3' },
+		{ text: '\t\t<selectedcontent></selectedcontent>', groups: 's2 s3' },
+		{ text: '\t</button>', groups: 's2 s3' },
+		'\t<option value="progress">…</option>',
+		'</select>',
+	],
+	'html',
+);
+
+const css = highlight([
+	{ text: 'selectedcontent .hint {', groups: 's3' },
+	{ text: '\tdisplay: none;', groups: 's3' },
+	{ text: '}', groups: 's3' },
+]);
+---
+
+<section class="cs-demo cs-clone" aria-label="Control the closed select with selectedcontent">
+	<p class="cs-demo__support">
+		Your browser does not support <code>appearance: base-select</code> yet, so every version shows
+		the option text only. Open this page in Chrome, Edge, or Safari 27 to compare them.
+	</p>
+
+	<fieldset class="cs-demo__controls">
+		<legend>Closed state</legend>
+		<label><input type="radio" name="cs-clone" value="s1" /> No button</label>
+		<label><input type="radio" name="cs-clone" value="s2" checked /> <code>&lt;selectedcontent&gt;</code></label>
+		<label><input type="radio" name="cs-clone" value="s3" /> Hide the hint</label>
+	</fieldset>
+
+	<p class="cs-demo__instructions">Compare the closed select, then choose another status.</p>
+
+	<div class="cs-demo__stage">
+		<div class="cs-card">
+			<p class="cs-card__title"><span class="cs-card__id">ISSUE-142</span>Fix the login redirect</p>
+			<div data-show="s1">
+				<div class="cs-field">
+					<label for="cs-clone-implicit">Status</label>
+					<StatusOptions id="cs-clone-implicit" class="cs-clone__select" button={false} />
+				</div>
+			</div>
+			<div data-show="s2 s3">
+				<div class="cs-field">
+					<label for="cs-clone-button">Status</label>
+					<StatusOptions id="cs-clone-button" class="cs-clone__select" />
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="cs-clone__code">
+		<pre class="cs-code" aria-label="HTML of the select"><code set:html={html} /></pre>
+		<pre class="cs-code" aria-label="CSS for the selected content"><code set:html={css} /></pre>
+	</div>
+</section>
+
+<style>
+	.cs-clone :global(.cs-clone__select),
+	.cs-clone :global(.cs-clone__select::picker(select)) {
+		appearance: base-select;
+	}
+
+	.cs-clone:has(input[value='s3']:checked) :global(selectedcontent .cs-hint) {
+		display: none;
+	}
+
+	.cs-clone__code {
+		display: grid;
+		gap: 0.6rem;
+	}
+</style>

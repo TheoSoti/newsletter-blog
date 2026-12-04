@@ -1,0 +1,58 @@
+---
+import './select-demo.css';
+import { defaultStatus } from './statuses';
+import StatusOptions from './StatusOptions.astro';
+---
+
+<section class="cs-demo cs-finished" aria-label="Finished status select">
+	<p class="cs-demo__support">
+		Your browser does not support <code>appearance: base-select</code> yet, so this is the regular
+		select. It still submits the same value.
+	</p>
+
+	<p class="cs-demo__instructions">
+		Try it with the keyboard: <kbd>Tab</kbd> to the select, <kbd>Space</kbd> or <kbd>↓</kbd> to open
+		it, arrow keys to move, <kbd>Enter</kbd> to choose, and <kbd>Esc</kbd> to close. Typing
+		<kbd>d</kbd> jumps to Done, even with the list closed.
+	</p>
+
+	<div class="cs-demo__stage">
+		<form class="cs-card" data-cs-form>
+			<p class="cs-card__title"><span class="cs-card__id">ISSUE-142</span>Fix the login redirect</p>
+			<div class="cs-field">
+				<label for="cs-finished-status">Status</label>
+				<StatusOptions id="cs-finished-status" class="cs-status" />
+			</div>
+			<p class="cs-finished__value">
+				Form data: <output for="cs-finished-status" data-cs-output>status={defaultStatus}</output>
+			</p>
+		</form>
+	</div>
+</section>
+
+<script>
+	// Show what the form would submit, straight from FormData.
+	for (const form of document.querySelectorAll<HTMLFormElement>('[data-cs-form]')) {
+		const output = form.querySelector<HTMLOutputElement>('[data-cs-output]');
+		form.addEventListener('submit', (event) => event.preventDefault());
+		form.addEventListener('change', () => {
+			if (output) output.value = `status=${new FormData(form).get('status')}`;
+		});
+	}
+</script>
+
+<style>
+	.cs-finished__value {
+		margin: 0;
+		padding-block-start: 0.75rem;
+		border-block-start: 1px dashed color-mix(in srgb, var(--border) 45%, transparent);
+		color: var(--small-text);
+		font-size: 0.85rem;
+	}
+
+	.cs-finished__value output {
+		color: var(--text);
+		font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+		font-weight: 600;
+	}
+</style>

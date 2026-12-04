@@ -1,0 +1,367 @@
+/* Shared styles for the customizable select demos. Every class uses the cs- prefix. */
+
+.cs-demo {
+	container-type: inline-size;
+	display: grid;
+	gap: 0.85rem;
+	padding: 0.85rem;
+	background: var(--bg-light);
+}
+
+.cs-demo__support {
+	margin: 0;
+	padding: 0.7rem 0.8rem;
+	border: 1px solid color-mix(in srgb, deeppink 65%, var(--border));
+	background: color-mix(in srgb, deeppink 9%, var(--bg-light));
+	font-size: 0.85rem;
+	line-height: 1.45;
+}
+
+@supports (appearance: base-select) {
+	.cs-demo__support {
+		display: none;
+	}
+}
+
+.cs-demo__instructions {
+	margin: 0;
+	font-size: 0.88rem;
+	line-height: 1.45;
+}
+
+.cs-demo__instructions kbd {
+	padding: 0.08rem 0.35rem;
+	border: 1px solid var(--border);
+	border-radius: 0.25rem;
+	background: var(--background);
+	font: inherit;
+	font-size: 0.78rem;
+}
+
+/* Radio pills that switch between the versions of a demo */
+.cs-demo__controls {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.45rem;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	min-inline-size: 0;
+}
+
+.cs-demo__controls legend {
+	inline-size: 100%;
+	margin-block-end: 0.35rem;
+	padding: 0;
+	font-size: 0.85rem;
+	font-weight: 700;
+}
+
+.cs-demo__controls label {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	min-block-size: 2.75rem;
+	padding: 0.4rem 0.8rem;
+	border: 1px solid var(--border);
+	border-radius: 999px;
+	background: var(--background);
+	font-size: 0.88rem;
+	line-height: 1.2;
+	cursor: pointer;
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.cs-demo__controls label:has(input:checked) {
+	border-color: deeppink;
+	background: color-mix(in srgb, deeppink 12%, var(--background));
+	font-weight: 600;
+}
+
+.cs-demo__controls label:has(input:focus-visible) {
+	outline: 3px solid deeppink;
+	outline-offset: 2px;
+}
+
+.cs-demo__controls input {
+	margin: 0;
+	accent-color: deeppink;
+}
+
+.cs-demo__controls code {
+	font-size: 0.8rem;
+}
+
+/* The issue card the select lives in */
+.cs-demo__stage {
+	display: grid;
+	align-content: start;
+	justify-items: center;
+	min-block-size: 9rem;
+	padding: 1.5rem 1rem;
+	border: 2px solid var(--border);
+	background:
+		linear-gradient(90deg, hsl(0deg 0% 0% / 0.05) 1px, transparent 1px),
+		linear-gradient(hsl(0deg 0% 0% / 0.05) 1px, transparent 1px),
+		var(--example);
+	background-size: 24px 24px;
+}
+
+.cs-card {
+	display: grid;
+	gap: 0.85rem;
+	inline-size: min(100%, 20rem);
+	padding: 1rem 1.1rem 1.15rem;
+	border: 2px solid var(--border);
+	border-radius: 0.75rem;
+	background: var(--bg-light);
+	color: var(--text);
+	box-shadow: 0 4px 0 var(--border);
+}
+
+.cs-card__title {
+	margin: 0;
+	font-size: 1rem;
+	font-weight: 700;
+	line-height: 1.35;
+}
+
+.cs-card__id {
+	display: block;
+	color: var(--small-text);
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+}
+
+.cs-field {
+	display: grid;
+	gap: 0.35rem;
+	justify-items: start;
+}
+
+.cs-field > label {
+	font-size: 0.85rem;
+	font-weight: 700;
+}
+
+/* Give the select more room on narrow screens */
+@container (inline-size < 30rem) {
+	.cs-demo__stage {
+		padding: 1.1rem 0.6rem;
+	}
+
+	.cs-card {
+		padding-inline: 0.85rem;
+	}
+}
+
+/* Option content */
+.cs-dot {
+	display: inline-block;
+	flex: none;
+	inline-size: 0.7rem;
+	block-size: 0.7rem;
+	border-radius: 50%;
+	background: var(--dot, gray);
+}
+
+.cs-hint {
+	color: var(--small-text);
+	font-size: 0.85em;
+}
+
+/* Dark code panel with highlighted lines */
+.cs-code {
+	margin: 0;
+	max-inline-size: 100%;
+	overflow: auto;
+	padding: 1rem;
+	border: 0;
+	border-radius: 0.75rem;
+	background: #111;
+	color: #f8f8f2;
+	font-size: 0.82rem;
+	line-height: 1.55;
+	tab-size: 2;
+}
+
+.cs-code code {
+	font: inherit;
+	white-space: pre;
+}
+
+.cs-code .code-line {
+	display: block;
+	min-inline-size: max-content;
+	margin-inline: -0.55rem;
+	padding-inline: 0.55rem;
+	transition:
+		opacity 0.2s ease,
+		background-color 0.2s ease,
+		box-shadow 0.2s ease;
+}
+
+.cs-code .code-line:empty::before {
+	content: ' ';
+}
+
+.cs-code .code-line[data-groups] {
+	opacity: 0.38;
+}
+
+.cs-demo:has(input[value='s1']:checked) .code-line[data-groups~='s1'],
+.cs-demo:has(input[value='s2']:checked) .code-line[data-groups~='s2'],
+.cs-demo:has(input[value='s3']:checked) .code-line[data-groups~='s3'] {
+	/* Square edges and a shared left bar, so consecutive lines read as one block */
+	opacity: 1;
+	background: hsl(335deg 100% 60% / 0.1);
+	box-shadow: inset 3px 0 0 deeppink;
+}
+
+.cs-code .tok-selector,
+.cs-code .tok-tag {
+	color: #a6e22e;
+}
+
+.cs-code .tok-property,
+.cs-code .tok-attr {
+	color: #66d9ef;
+}
+
+.cs-code .tok-value {
+	color: #e6db74;
+}
+
+.cs-code .tok-keyword {
+	color: #f92672;
+}
+
+.cs-code .tok-comment {
+	color: #a39e8a;
+}
+
+.cs-code .tok-punctuation,
+.cs-code .tok-text {
+	color: #f8f8f2;
+}
+
+/* Show one element per demo state */
+.cs-demo [data-show] {
+	display: none;
+}
+
+.cs-demo:has(input[value='s1']:checked) [data-show~='s1'],
+.cs-demo:has(input[value='s2']:checked) [data-show~='s2'],
+.cs-demo:has(input[value='s3']:checked) [data-show~='s3'] {
+	display: revert;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.cs-code .code-line {
+		transition: none;
+	}
+}
+
+@media (forced-colors: active) {
+	.cs-demo__controls label:has(input:checked) {
+		outline: 2px solid Highlight;
+	}
+}
+
+/* The finished status select, shared by the last two demos */
+@supports (appearance: base-select) {
+	.cs-status,
+	.cs-status::picker(select) {
+		appearance: base-select;
+	}
+
+	.cs-status {
+		inline-size: 100%;
+		min-block-size: 2.75rem;
+		padding: 0.5rem 0.75rem;
+		border: 2px solid var(--border);
+		border-radius: 0.5rem;
+		background: var(--bg-light);
+		color: var(--text);
+		font: inherit;
+		font-size: 1rem;
+		box-shadow: 0 3px 0 var(--border);
+		cursor: pointer;
+	}
+
+	.cs-status:focus-visible {
+		outline: 3px solid deeppink;
+		outline-offset: 3px;
+	}
+
+	.cs-status::picker-icon {
+		color: deeppink;
+	}
+
+	.cs-status selectedcontent {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+	}
+
+	.cs-status selectedcontent .cs-hint {
+		display: none;
+	}
+
+	.cs-status::picker(select) {
+		margin-block: 0.4rem;
+		padding: 0.3rem;
+		border: 2px solid var(--border);
+		border-radius: 0.5rem;
+		background: var(--bg-light);
+		color: var(--text);
+		box-shadow: 0 0.75rem 1.5rem hsl(0deg 0% 0% / 0.18);
+	}
+
+	.cs-status option {
+		display: grid;
+		grid-template-columns: auto 1fr auto;
+		grid-template-areas:
+			'dot label check'
+			'. hint check';
+		align-items: center;
+		align-content: center;
+		column-gap: 0.6rem;
+		padding: 0.5rem 0.6rem;
+		border-radius: 0.35rem;
+	}
+
+	.cs-status option .cs-dot {
+		grid-area: dot;
+	}
+
+	.cs-status option .cs-label {
+		grid-area: label;
+	}
+
+	.cs-status option .cs-hint {
+		grid-area: hint;
+	}
+
+	.cs-status option::checkmark {
+		grid-area: check;
+		color: deeppink;
+		font-weight: 700;
+	}
+
+	.cs-status option:hover,
+	.cs-status option:focus-visible {
+		background: color-mix(in srgb, deeppink 12%, var(--bg-light));
+	}
+
+	.cs-status option:focus-visible {
+		outline: 2px solid deeppink;
+		outline-offset: -2px;
+	}
+
+	.cs-status option:checked .cs-label {
+		font-weight: 700;
+	}
+}
