@@ -1,0 +1,58 @@
+---
+title: 'Fix text-overflow: ellipsis in Flexbox with min-width: 0'
+description: 'Is text-overflow: ellipsis not working in a flex layout? Set min-width: 0 on the flex item so it can shrink below the width of its content.'
+tags:
+  - CSS
+  - flexbox
+  - min-width
+  - text-overflow
+  - CSS Grid
+pubDate: 'Dec 29 2026'
+heroImage: '/short/12-2026/min-width-0-flexbox-ellipsis.gif'
+---
+
+<img
+	src="/short/12-2026/min-width-0-flexbox-ellipsis.gif"
+	alt="Two shrinking flex rows. The default one pushes its button out, the one with min-width 0 cuts the text with an ellipsis"
+	width="864"
+	height="1080"
+	style="width: 400px; max-width: 100%; height: auto; margin: 2em auto 1em; display: block; border: 4px solid var(--border)"
+/>
+
+## The problem is on the flex item, not on the text.
+
+You added `text-overflow: ellipsis`, but the text still does not get cut. It pushes your button out of the card instead.
+
+Add `min-width: 0` one level up:
+
+```css
+.row {
+	display: flex;
+}
+
+.text {
+	flex: 1;
+	min-width: 0;
+}
+
+.text p {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+```
+
+By default, a flex item has `min-width: auto`, so it refuses to get smaller than its content. With `white-space: nowrap`, its content is the full line of text.
+
+`min-width: 0` removes that limit. The item can shrink, the paragraph shrinks with it, and the ellipsis shows up.
+
+CSS Grid has the same problem, because a `1fr` column will not get smaller than its content either. Use `minmax(0, 1fr)` there:
+
+```css
+.grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+}
+```
+
+This works for a single line. If you need to cut the text after two or three lines, see how to [truncate multiline text with CSS](/short/truncate-multiline-text/).

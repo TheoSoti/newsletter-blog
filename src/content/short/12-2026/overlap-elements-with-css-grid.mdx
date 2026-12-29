@@ -1,0 +1,50 @@
+---
+title: 'Overlap elements with CSS Grid instead of position: absolute'
+description: 'Place text over an image with grid-area: 1 / 1. The elements overlap but stay in the flow, so the card grows when the text gets longer.'
+tags:
+  - CSS
+  - CSS Grid
+  - grid-area
+  - position absolute
+  - CSS layout
+pubDate: 'Dec 29 2026'
+heroImage: '/short/12-2026/overlap-elements-with-css-grid.gif'
+---
+
+<img
+	src="/short/12-2026/overlap-elements-with-css-grid.gif"
+	alt="Two image cards with growing captions. The absolute caption overflows its card, the grid card grows with its caption"
+	width="864"
+	height="1080"
+	style="width: 400px; max-width: 100%; height: auto; margin: 2em auto 1em; display: block; border: 4px solid var(--border)"
+/>
+
+## Overlap elements and keep them in the flow.
+
+Text over an image usually means `position: absolute`. It looks fine until the text gets longer and comes out of the card.
+
+An absolute element is out of the flow. Its parent does not know how tall it is, so the card cannot grow with it.
+
+With Grid, you can put every child in the same cell:
+
+```css
+.card {
+	display: grid;
+}
+
+.card > * {
+	grid-area: 1 / 1;
+}
+
+.caption {
+	align-self: end;
+}
+```
+
+`grid-area: 1 / 1` means row 1 and column 1. The children stack on top of each other, in the order of the HTML.
+
+The cell takes the height of its tallest child. If the caption gets longer, the card grows.
+
+To place an element inside the cell, use `align-self` and `justify-self`. `end` puts the caption at the bottom, and `center` puts it in the middle.
+
+I still use `position: absolute` for small things like a badge in a corner. For anything with text inside, I use Grid.

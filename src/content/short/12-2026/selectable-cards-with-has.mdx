@@ -1,0 +1,62 @@
+---
+title: 'Build selectable cards with CSS :has()'
+description: 'Highlight the selected card in a radio group with :has(input:checked), and keep the cards accessible to keyboard users.'
+tags:
+  - CSS
+  - has selector
+  - forms
+  - accessibility
+  - JavaScript alternatives
+pubDate: 'Dec 29 2026'
+heroImage: '/short/12-2026/selectable-cards-with-has.gif'
+---
+
+<img
+	src="/short/12-2026/selectable-cards-with-has.gif"
+	alt="A cursor selects one of three pricing cards and the selected card turns green"
+	width="864"
+	height="1080"
+	style="width: 400px; max-width: 100%; height: auto; margin: 2em auto 1em; display: block; border: 4px solid var(--border)"
+/>
+
+## The card can look at its own radio button.
+
+You click a pricing card and the whole card lights up. That used to need a click handler and an `active` class.
+
+With `:has()`, you can style the card based on what is inside it:
+
+```css
+.card {
+	border: 4px solid lightgray;
+}
+
+.card:has(input:checked) {
+	border-color: darkgreen;
+	background: honeydew;
+}
+```
+
+When you pick another card, the browser unchecks the first radio and the styles move on their own.
+
+For the HTML, make each card a `<label>` with the radio inside:
+
+```html
+<label class="card">
+	<input type="radio" name="plan" value="pro" />
+	Pro
+</label>
+```
+
+The whole card becomes clickable, and the form still sends the right value.
+
+Do not hide the radio with `display: none`, or keyboard users can no longer reach it. Give them a visible focus on the card instead:
+
+```css
+.card:has(:focus-visible) {
+	outline: 3px solid darkgreen;
+}
+```
+
+It works with checkboxes too, if people can pick several cards.
+
+`:has()` is Baseline Widely available. For another use of the same selector, see how to [create an inverted hover effect with :has()](/short/custom-hover-effect-with-has/).

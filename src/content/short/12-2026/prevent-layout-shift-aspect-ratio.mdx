@@ -1,0 +1,54 @@
+---
+title: 'Prevent image layout shift with CSS aspect-ratio'
+description: 'Reserve space for images before they load with aspect-ratio, so the text does not jump. Learn when to use width and height attributes instead.'
+tags:
+  - CSS
+  - aspect-ratio
+  - images
+  - layout shift
+  - performance
+pubDate: 'Dec 29 2026'
+heroImage: '/short/12-2026/prevent-layout-shift-aspect-ratio.gif'
+---
+
+<img
+	src="/short/12-2026/prevent-layout-shift-aspect-ratio.gif"
+	alt="Two articles while an image loads. Without a ratio the text jumps down, with aspect-ratio nothing moves"
+	width="864"
+	height="1080"
+	style="width: 400px; max-width: 100%; height: auto; margin: 2em auto 1em; display: block; border: 4px solid var(--border)"
+/>
+
+## The browser needs to know the height of the image.
+
+You start reading an article. The image loads, and the text jumps down the page.
+
+That is a layout shift. The browser did not know the height of the image, so it kept no space for it.
+
+`aspect-ratio` fixes it:
+
+```css
+img {
+	width: 100%;
+	height: auto;
+	aspect-ratio: 16 / 9;
+	object-fit: cover;
+	background: gainsboro;
+}
+```
+
+The browser computes the height from the width before the file arrives. The space is reserved, and the image fills it.
+
+`object-fit: cover` crops the photos that are not 16:9 instead of stretching them. The background color shows a placeholder while the image loads.
+
+If every image has its own ratio, use the HTML attributes instead:
+
+```html
+<img src="photo.jpg" alt="A mountain lake" width="1600" height="900" />
+```
+
+The browser gets the ratio from them, and `height: auto` in CSS keeps the image responsive.
+
+It also works on videos, iframes and empty elements. Fewer layout shifts also means a better CLS score, one of the Core Web Vitals.
+
+`aspect-ratio` is Baseline Widely available. To choose how the image fills its box, see [every object-fit value](/short/object-fit-values/).

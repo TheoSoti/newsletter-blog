@@ -1,0 +1,53 @@
+---
+title: 'position: sticky not working? Try overflow: clip'
+description: 'An overflow: hidden on a parent can break position: sticky. Learn why it happens and how overflow: clip cuts the overflow without breaking it.'
+tags:
+  - CSS
+  - position sticky
+  - overflow
+  - overflow clip
+  - CSS layout
+pubDate: 'Dec 29 2026'
+heroImage: '/short/12-2026/sticky-not-working-overflow-clip.gif'
+---
+
+<img
+	src="/short/12-2026/sticky-not-working-overflow-clip.gif"
+	alt="Two scrolling pages. The sticky header scrolls away with overflow hidden and stays at the top with overflow clip"
+	width="864"
+	height="1080"
+	style="width: 400px; max-width: 100%; height: auto; margin: 2em auto 1em; display: block; border: 4px solid var(--border)"
+/>
+
+## Look for an overflow: hidden on a parent.
+
+Your header has `position: sticky` and `top: 0`. You scroll, and it leaves with the rest of the page.
+
+`overflow: hidden` does more than cut what sticks out. It also turns the element into a scroll container. A sticky element sticks to its closest scroll container, so your header now sticks to a wrapper that never scrolls.
+
+Use `clip` instead:
+
+```css
+.header {
+	position: sticky;
+	top: 0;
+}
+
+.wrapper {
+	overflow: clip;
+}
+```
+
+`clip` cuts the overflow the same way, but it does not create a scroll container. The header sticks to the page again.
+
+You can also clip one direction only. This is handy when a decorative shape causes a horizontal scrollbar:
+
+```css
+.wrapper {
+	overflow-x: clip;
+}
+```
+
+To find the parent responsible, go up the tree in DevTools and check the `overflow` of each ancestor. `hidden`, `auto` and `scroll` all have this effect.
+
+`overflow: clip` is Baseline Widely available. Once your header sticks, you can also [shrink it only when it is stuck](/short/shrink-sticky-header-scroll-state/).
