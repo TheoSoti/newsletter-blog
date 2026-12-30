@@ -1,0 +1,187 @@
+---
+import './perf-demo.css';
+import { waterfall } from './data';
+
+const scale = 5000;
+const states = [
+	{ id: 's1', data: waterfall.original },
+	{ id: 's2', data: waterfall.preload },
+	{ id: 's3', data: waterfall.prerender },
+];
+const seconds = (ms: number) => `${(ms / 1000).toFixed(2)}\u00a0s`;
+const at = (ms: number) => `${((ms / scale) * 100).toFixed(2)}%`;
+const rows = (data: typeof waterfall.original) => [
+	{ name: 'HTML', from: 0, to: data.htmlEnd },
+	{ name: 'JavaScript', from: data.jsStart, to: data.jsEnd },
+	{ name: 'Photo', from: data.photoStart, to: data.photoEnd },
+];
+---
+
+<section class="pf-demo pf-waterfall" aria-label="What the browser downloads, and when">
+	<fieldset class="pf-demo__controls">
+		<legend>Version of the page</legend>
+		<label><input type="radio" name="pf-waterfall" value="s1" checked /> Original</label>
+		<label><input type="radio" name="pf-waterfall" value="s2" /> Photo preloaded</label>
+		<label><input type="radio" name="pf-waterfall" value="s3" /> HTML prerendered</label>
+	</fieldset>
+
+	{
+		states.map(({ id, data }) => (
+			<div class="pf-waterfall__chart" data-show={id}>
+				<div class="pf-waterfall__plot">
+					{rows(data).map((row) => (
+						<div class="pf-waterfall__row">
+							<span class="pf-waterfall__name">{row.name}</span>
+							<span class="pf-waterfall__track">
+								<span class="pf-waterfall__bar" style={`--from: ${at(row.from)}; --size: ${at(row.to - row.from)}`} />
+							</span>
+							<span class="sr-only">
+								from {seconds(row.from)} to {seconds(row.to)}
+							</span>
+						</div>
+					))}
+					<div class="pf-waterfall__row pf-waterfall__row--marks">
+						<span class="pf-waterfall__name">On screen</span>
+						<span class="pf-waterfall__track">
+							<span class="pf-waterfall__mark pf-waterfall__mark--headline" style={`--from: ${at(data.headline)}`} />
+							<span class="pf-waterfall__mark" style={`--from: ${at(data.photo)}`} />
+						</span>
+					</div>
+				</div>
+				<div class="pf-waterfall__axis" aria-hidden="true">
+					{[0, 1, 2, 3, 4, 5].map((s) => (
+						<span class="pf-num">{s}&nbsp;s</span>
+					))}
+				</div>
+				<dl class="pf-waterfall__times">
+					<div>
+						<dt><span class="pf-waterfall__key pf-waterfall__key--headline" aria-hidden="true" />Headline readable</dt>
+						<dd class="pf-num">{seconds(data.headline)}</dd>
+					</div>
+					<div>
+						<dt><span class="pf-waterfall__key" aria-hidden="true" />Main photo visible</dt>
+						<dd class="pf-num">{seconds(data.photo)}</dd>
+					</div>
+				</dl>
+			</div>
+		))
+	}
+</section>
+
+<style>
+	.pf-waterfall__chart {
+		display: none;
+		gap: 0.5rem;
+	}
+
+	.pf-waterfall:has(input[value='s1']:checked) [data-show='s1'],
+	.pf-waterfall:has(input[value='s2']:checked) [data-show='s2'],
+	.pf-waterfall:has(input[value='s3']:checked) [data-show='s3'] {
+		display: grid;
+	}
+
+	.pf-waterfall__plot,
+	.pf-waterfall__axis {
+		--_name: 5.5rem;
+	}
+
+	.pf-waterfall__row {
+		display: grid;
+		grid-template-columns: var(--_name) minmax(0, 1fr);
+		align-items: center;
+	}
+
+	.pf-waterfall__name {
+		font-size: 0.82rem;
+		line-height: 1.2;
+	}
+
+	/* One hairline per second */
+	.pf-waterfall__track {
+		position: relative;
+		block-size: 2rem;
+		background: repeating-linear-gradient(
+			to right,
+			color-mix(in srgb, var(--border) 22%, transparent) 0 1px,
+			transparent 1px 20%
+		);
+	}
+
+	.pf-waterfall__bar {
+		position: absolute;
+		inset-block: 0.55rem;
+		inset-inline-start: var(--from);
+		inline-size: var(--size);
+		border-radius: 0 4px 4px 0;
+		background: color-mix(in srgb, var(--text) 55%, var(--bg-light));
+	}
+
+	.pf-waterfall__row:nth-child(3) .pf-waterfall__bar {
+		background: deeppink;
+	}
+
+	.pf-waterfall__mark,
+	.pf-waterfall__key {
+		inline-size: 0.8rem;
+		block-size: 0.8rem;
+		background: deeppink;
+	}
+
+	.pf-waterfall__mark {
+		position: absolute;
+		inset-block-start: 0.6rem;
+		inset-inline-start: calc(var(--from) - 0.4rem);
+		box-shadow: 0 0 0 2px var(--bg-light);
+	}
+
+	.pf-waterfall__key {
+		display: inline-block;
+		margin-inline-end: 0.45rem;
+	}
+
+	/* The headline is a circle, the photo a square, so color is not the only clue */
+	.pf-waterfall__mark--headline,
+	.pf-waterfall__key--headline {
+		border-radius: 50%;
+		background: var(--text);
+	}
+
+	.pf-waterfall__axis {
+		display: flex;
+		justify-content: space-between;
+		margin-inline: calc(var(--_name) - 0.5rem) -0.35rem;
+		color: var(--small-text);
+		font-size: 0.75rem;
+	}
+
+	.pf-waterfall__times {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem 1.75rem;
+		margin: 0.4rem 0 0;
+		font-size: 0.88rem;
+	}
+
+	.pf-waterfall__times > div {
+		display: flex;
+		gap: 0.6rem;
+	}
+
+	dt,
+	dd {
+		margin: 0;
+	}
+
+	dd {
+		font-weight: 700;
+	}
+
+	@media (forced-colors: active) {
+		.pf-waterfall__bar,
+		.pf-waterfall__mark,
+		.pf-waterfall__key {
+			forced-color-adjust: none;
+			background: CanvasText;
+		}
+	}
+</style>

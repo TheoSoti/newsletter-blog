@@ -1,0 +1,225 @@
+---
+title: 'I Measured 10 Web Performance Fixes. Three Did Most of the Work'
+description: 'Ten common fixes for a slow landing page, each measured alone. See which ones speed up LCP, which do nothing, and which make the headline appear later.'
+tags:
+  - web performance
+  - Core Web Vitals
+  - LCP
+  - JavaScript
+  - images
+  - AI
+  - frontend development
+pubDate: 'Dec 30 2026'
+heroImage: '/web-performance-fixes-ranked.svg'
+socialImage: '/social/blog/web-performance-fixes-ranked.png'
+readingTime: '8 min read'
+---
+
+import BuyBook from '../../components/BuyBook.astro';
+import Wrapper from '../components/Wrapper.astro';
+import Ranking from '../components/PerfRanking/Ranking.astro';
+import Waterfall from '../components/PerfRanking/Waterfall.astro';
+import Stack from '../components/PerfRanking/Stack.astro';
+
+## Ten fixes that all sound right
+
+Ask an AI assistant to speed up a page and you get a long, tidy list. Resize the images. Preload the hero. Split the bundle. Memoize the components. Every line sounds reasonable, and none of them says how much time it will save.
+
+So I measured them.
+
+I had Claude build a landing page for a company that sells guided hikes, with a stack AI builders often pick: React, Vite, Tailwind, Radix components, and an animation library. On a slow phone connection, its main photo takes more than 4 seconds to appear. I then applied ten common fixes, one at a time, and timed every version.
+
+Pages like this one need the help. In November 2026, Annie Sullivan, who works on Chrome's performance metrics at Google, compared sites made with AI builders to other sites with similar traffic. [18.8% of the AI-built sites passed all three Core Web Vitals on Android](https://www.searchenginejournal.com/vibe-coding-platforms-core-web-vitals/601593/), against 52.1% of the others.
+
+## How I measured
+
+Each fix was loaded five times in Chrome, on a simulated slow 4G connection (150 ms round trips, 1.6 Mbps), with an Apple M2 processor slowed down four times. The numbers in this article are medians.
+
+I timed two moments:
+
+- **Main photo:** when the large photo at the top is fully displayed. It is the largest element on the screen, so this is also the page's [Largest Contentful Paint](https://web.dev/articles/lcp) (LCP). Google calls 2.5 seconds or less good.
+- **Headline:** when the `<h1>` is readable, which I set at an opacity of 0.9.
+
+Five loads of the same version stayed within 90 ms of each other, so I count anything smaller as no change.
+
+If you try this, plug your laptop in first. My first run was on battery, in Low Power Mode. The processor ran at half its speed, and the preload looked twice as good as it is.
+
+One thing to know: Claude wrote the page, the fixes, and the script that timed them. It knew the page would be measured. Nothing was slowed down on purpose.
+
+## The ranking
+
+<Wrapper title="Time saved by each fix">
+	<Ranking />
+</Wrapper>
+
+The smaller photo saves 1.3 seconds, more than twice as much as any other fix. The preload and prerendering save half a second each. The next three save between 0.1 and 0.3 seconds, and the last four change nothing for the photo.
+
+Now look at the right column. The preload and prerendering make the headline appear about a second later. If I had only looked at LCP, I would have shipped that without noticing.
+
+## The photo was waiting for JavaScript
+
+This is what the server sends for a page rendered in the browser:
+
+```html
+<body>
+	<div id="root"></div>
+	<script type="module" src="/assets/main.js"></script>
+</body>
+```
+
+There is no photo in there. The browser downloads 182 KB of compressed JavaScript, runs React, and only then learns that a photo exists. By that point 1.9 seconds are gone, and the download has not started.
+
+A preload puts the photo in the HTML, where the browser finds it right away:
+
+```html
+<link
+	rel="preload"
+	as="image"
+	href="/assets/hero.jpg"
+	fetchpriority="high"
+/>
+```
+
+Switch between the versions to see what moves:
+
+<Wrapper title="What the browser downloads">
+	<Waterfall />
+</Wrapper>
+
+The photo now starts loading after 0.5 seconds. But the connection did not get faster. The photo and the script share the same 1.6 Mbps, so the script finishes later, and the headline waits for the script.
+
+That is why I would start with the photo itself. The original was a 1920 pixel wide JPEG, 368 KB, on a screen that shows a narrow vertical slice of it. A version cropped for phones and saved as AVIF weighs 106 KB:
+
+```html
+<picture>
+	<source
+		media="(max-width: 640px)"
+		srcset="/hero-phone.avif"
+		width="824"
+		height="1465"
+	/>
+	<img
+		src="/hero.avif"
+		alt="Morning light over a green valley"
+		width="1920"
+		height="1080"
+	/>
+</picture>
+```
+
+It is the biggest gain in the test, and the only one of the top three with no side effect.
+
+## A better score and a later headline
+
+Prerendering means the server sends the finished HTML, with the text and the photo already in it. Next.js, Astro, and React Router can all do it. The browser no longer waits for React to discover the photo, and LCP improved by half a second.
+
+The headline went from 2.45 to 3.72 seconds. Here is why:
+
+```html
+<div style="opacity: 0.001; transform: translateY(24px)">
+	<h1>Walk somewhere worth waking up for</h1>
+</div>
+```
+
+The animation library fades the headline in, so the prerendered HTML ships it invisible. The text is there after one second, but nobody can read it until the JavaScript has arrived and started the animation. And the JavaScript now shares the connection with the photo.
+
+The score does not catch this. Chrome ignores text at `opacity: 0`, but it counts text at `0.001`, and the library picks that value for this reason. I tested it by removing the photo, which makes the headline the largest element on the screen. Chrome reported an LCP of 1 second, for a headline nobody could read before 2.8 seconds.
+
+A CSS animation gives the same effect without the wait. The browser starts it as soon as it paints the headline:
+
+```css
+@keyframes reveal {
+	from {
+		opacity: 0;
+		transform: translateY(24px);
+	}
+}
+
+h1 {
+	animation: reveal 0.6s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	h1 {
+		animation: none;
+	}
+}
+```
+
+## Fixes do not add up
+
+In the ranking, CSS animations save 0.3 seconds. Combined with prerendering, they change much more than that. I measured all 32 combinations of five fixes, with three loads each. Turn them on and off, and watch the page load:
+
+<Wrapper title="Combine the fixes">
+	<Stack />
+</Wrapper>
+
+Start with prerendering alone, then add the CSS animations. The headline drops from 3.72 to 1.54 seconds, because it no longer waits for any JavaScript.
+
+Now add the smaller photo. It appears after 2.16 seconds instead of 3.68, under Google's 2.5 second line.
+
+Then turn on the remaining two. Nothing moves. The photo and the headline are already in the HTML, so a preload or a lighter script has nothing left to speed up.
+
+Those three fixes did most of the work. I also built a version with all ten. Its photo appears no sooner, and its headline gains another 0.16 seconds.
+
+There is a trap in the demo. Turn on everything except prerendering, and you get the best LCP of all 32 combinations, at 2 seconds. The headline then takes 2.54 seconds, a full second longer than with prerendering.
+
+## What barely moved
+
+**Native widgets.** I replaced the Radix menu, the Radix accordion, and the carousel library with a `<dialog>` opened by [`command` and `commandfor`](/blog/html-command-commandfor-without-javascript/), `<details>`, and scroll snapping. That removed 24 KB of JavaScript and saved 0.2 seconds. I still prefer native elements, for their keyboard support and for the code I do not have to maintain. Speed is a small bonus.
+
+**`React.memo`.** It skips renders that would give the same result as the last one. Here, the wait is made of downloads and a first render, and it can skip neither.
+
+**Self-hosted fonts.** I preloaded them too, and the headline appeared 0.4 seconds later. The two files go ahead of the JavaScript, and the JavaScript is what puts the headline on the page.
+
+**Cache headers and API data.** These two help, but not where LCP looks. With long cache headers, the photo appears 0.5 seconds sooner on the second visit. With the API data in the HTML, the list of hikes shows up 0.3 seconds sooner.
+
+<BuyBook />
+
+## What to ask your AI agent
+
+Ask an agent to "make this page faster" and it can apply the whole list, see a better LCP, and stop there. The late headline would go live with a good score. So ask for measurements, one change at a time:
+
+```text
+Make this page load faster. Work like this:
+
+1. Measure first, on a computer that is plugged in and idle. Load the page
+   5 times with a slow 4G connection and a 4x CPU slowdown. Note the median
+   time for:
+   - LCP, and which element it is
+   - the main headline being readable, with an opacity close to 1
+   - the main image being fully displayed
+2. List your ideas. Apply one, measure again, then undo it before the next.
+3. Reject a change if the gain is smaller than the gap between two loads
+   of the same version.
+4. If a change makes the headline appear later, find out what it waits for.
+   Fix that too, or reject the change, even if LCP improves.
+5. Combine the changes that are left. Remove the ones that no longer help.
+
+Check these first:
+- Is the main image in the HTML the server sends? Is it sized for phones?
+- Is any text at the top of the page hidden until JavaScript runs?
+
+Finish with a table of every change you tried, including the rejected ones.
+```
+
+Then read the table yourself. Web performance consultant Arjen Karel had an AI write that [every page passed](https://www.corewebvitals.io/pagespeed/ai-core-web-vitals-debugging), while its own measurements showed pages that failed.
+
+## What this test does not say
+
+This is one page, on a simulated connection and a simulated phone. Your ranking will be different.
+
+I repeated the ranking with a processor twice as slow, then on a faster connection (10 Mbps, 40 ms round trips). The smaller photo, the preload, and prerendering took the first three places both times. On the faster connection, the original photo already appears after 1 second, and each of the three saves only 0.2 to 0.3 seconds.
+
+The size of your files changes the order too. This page has one heavy photo and 182 KB of JavaScript. If your page ships more JavaScript and a lighter photo, the fixes that remove JavaScript will climb.
+
+If you only have an hour, I would spend it on two questions. How heavy is the main photo on a phone? And can people read the headline before the JavaScript runs?
+
+## References
+
+- [web.dev: Largest Contentful Paint](https://web.dev/articles/lcp)
+- [web.dev: Optimize Largest Contentful Paint](https://web.dev/articles/optimize-lcp)
+- [MDN: `rel="preload"`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel/preload)
+- [Annie Sullivan: Does AI Build Fast Websites? (video)](https://www.youtube.com/watch?v=Msc09f87CXI)
+- [Search Engine Journal: 4 In 5 Sites On Vibe-Coding Platforms Miss Core Web Vitals](https://www.searchenginejournal.com/vibe-coding-platforms-core-web-vitals/601593/)
+- [Arjen Karel: How to Build a Website That Loads Fast With AI](https://www.corewebvitals.io/pagespeed/ai-core-web-vitals-debugging)

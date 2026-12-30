@@ -1,0 +1,299 @@
+---
+import './perf-demo.css';
+import { baseline, combos, stackFixes } from './data';
+
+const seconds = (ms: number) => (ms / 1000).toFixed(2);
+---
+
+<section
+	class="pf-demo pf-stack"
+	aria-label="Combine the fixes"
+	data-combos={JSON.stringify(combos)}
+	style={`--first: ${baseline.first}; --headline: ${baseline.headline}; --photo: ${baseline.photo}`}
+>
+	<fieldset class="pf-demo__controls">
+		<legend>Turn the fixes on</legend>
+		{
+			stackFixes.map((name) => (
+				<label>
+					<input type="checkbox" name="pf-stack" autocomplete="off" /> {name}
+				</label>
+			))
+		}
+	</fieldset>
+
+	<div class="pf-stack__result">
+		<svg class="pf-stack__phone" viewBox="0 0 220 400" role="img" aria-label="Drawing of the test page">
+			<defs>
+				<linearGradient id="pf-sky" x1="0" y1="0" x2="0" y2="1">
+					<stop offset="0" stop-color="#f6d9b0"></stop>
+					<stop offset="1" stop-color="#9cc3d8"></stop>
+				</linearGradient>
+				<linearGradient id="pf-shade" x1="0" y1="0" x2="0" y2="1">
+					<stop offset="0.25" stop-color="#10201a" stop-opacity="0"></stop>
+					<stop offset="1" stop-color="#10201a" stop-opacity="0.85"></stop>
+				</linearGradient>
+				<clipPath id="pf-screen"><rect x="4" y="4" width="212" height="392" rx="16"></rect></clipPath>
+			</defs>
+			<rect x="2" y="2" width="216" height="396" rx="18" fill="#fff" stroke="var(--border)" stroke-width="4"></rect>
+			<g clip-path="url(#pf-screen)">
+				<g data-step="first">
+					<rect x="4" y="44" width="212" height="352" fill="#b9bebb"></rect>
+					<text x="18" y="30" fill="#1c1917" font-size="14" font-weight="700">Ridgeline</text>
+					<path d="M188 21h14M188 26h14M188 31h14" stroke="#1c1917" stroke-width="2"></path>
+				</g>
+				<g data-step="photo">
+					<rect x="4" y="44" width="212" height="352" fill="url(#pf-sky)"></rect>
+					<circle cx="160" cy="98" r="18" fill="#fff3d6"></circle>
+					<path d="M4 170 60 120l44 42 40-30 72 60v204H4Z" fill="#6d8f96"></path>
+					<path d="M4 218q58-46 112-12t100-14v204H4Z" fill="#4d7a58"></path>
+					<path d="M4 276q70-38 124-8t88-18v146H4Z" fill="#2f5a3d"></path>
+				</g>
+				<g data-step="first"><rect x="4" y="44" width="212" height="352" fill="url(#pf-shade)"></rect></g>
+				<g data-step="headline">
+					<text fill="#fff" font-size="21" font-weight="700">
+						<tspan x="18" y="272">Walk somewhere</tspan>
+						<tspan x="18" y="297">worth waking</tspan>
+						<tspan x="18" y="322">up for</tspan>
+					</text>
+					<rect x="18" y="342" width="112" height="32" rx="16" fill="#0a7a55"></rect>
+					<text x="36" y="363" fill="#fff" font-size="13" font-weight="600">See the hikes</text>
+				</g>
+			</g>
+		</svg>
+
+		<div class="pf-stack__panel">
+			<div class="pf-stack__line" aria-hidden="true">
+				<span class="pf-stack__head"></span>
+				<span class="pf-stack__mark pf-stack__mark--headline"></span>
+				<span class="pf-stack__mark pf-stack__mark--photo"></span>
+			</div>
+			<div class="pf-stack__axis" aria-hidden="true">
+				{[0, 1, 2, 3, 4, 5].map((s) => <span class="pf-num">{s}&nbsp;s</span>)}
+			</div>
+			<output class="pf-stack__times">
+				<span>
+					<i class="pf-stack__key pf-stack__key--headline" aria-hidden="true"></i>Headline after
+					<b class="pf-num"><span data-time="headline">{seconds(baseline.headline)}</span>&nbsp;s</b>
+				</span>
+				<span>
+					<i class="pf-stack__key" aria-hidden="true"></i>Main photo after
+					<b class="pf-num"><span data-time="photo">{seconds(baseline.photo)}</span>&nbsp;s</b>
+				</span>
+			</output>
+			<button type="button" class="pf-stack__play">Replay at real speed</button>
+		</div>
+	</div>
+</section>
+
+<style>
+	.pf-stack__result {
+		display: grid;
+		grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+		align-items: center;
+		gap: 1.5rem;
+		padding: 1.25rem;
+		border: 2px solid var(--border);
+		background: var(--background);
+	}
+
+	.pf-stack__phone {
+		display: block;
+		inline-size: 100%;
+		block-size: auto;
+		font-family: inherit;
+	}
+
+	.pf-stack__panel {
+		display: grid;
+		gap: 0.6rem;
+		min-inline-size: 0;
+	}
+
+	.pf-stack__line {
+		position: relative;
+		block-size: 2.5rem;
+		border-block-end: 2px solid var(--border);
+		background: repeating-linear-gradient(
+			to right,
+			color-mix(in srgb, var(--border) 22%, transparent) 0 1px,
+			transparent 1px 20%
+		);
+	}
+
+	.pf-stack__head {
+		position: absolute;
+		inset: auto 0 0 0;
+		block-size: 0.35rem;
+		background: color-mix(in srgb, var(--text) 45%, transparent);
+		transform: scaleX(0);
+		transform-origin: left;
+	}
+
+	.pf-stack__mark,
+	.pf-stack__key {
+		inline-size: 0.8rem;
+		block-size: 0.8rem;
+		background: deeppink;
+	}
+
+	.pf-stack__mark {
+		position: absolute;
+		inset-block-end: 0.75rem;
+		inset-inline-start: calc(var(--photo) / 5000 * 100% - 0.4rem);
+		box-shadow: 0 0 0 2px var(--background);
+	}
+
+	.pf-stack__key {
+		display: inline-block;
+		margin-inline-end: 0.45rem;
+	}
+
+	/* The headline is a circle, the photo a square, so color is not the only clue */
+	.pf-stack__mark--headline,
+	.pf-stack__key--headline {
+		border-radius: 50%;
+		background: var(--text);
+	}
+
+	.pf-stack__mark--headline {
+		inset-inline-start: calc(var(--headline) / 5000 * 100% - 0.4rem);
+	}
+
+	.pf-stack__axis {
+		display: flex;
+		justify-content: space-between;
+		margin-inline: -0.35rem;
+		color: var(--small-text);
+		font-size: 0.75rem;
+	}
+
+	.pf-stack__times {
+		display: grid;
+		gap: 0.25rem;
+		font-size: 0.95rem;
+		line-height: 1.5;
+	}
+
+	.pf-stack__times b {
+		font-weight: 700;
+	}
+
+	.pf-stack__play {
+		justify-self: start;
+		min-block-size: 2.75rem;
+		padding: 0.5rem 1rem;
+		border: 2px solid var(--border);
+		border-radius: 6px;
+		background: var(--bg-light);
+		color: var(--text);
+		font: inherit;
+		font-size: 0.95rem;
+		font-weight: 600;
+		cursor: pointer;
+		touch-action: manipulation;
+	}
+
+	.pf-stack__play:hover {
+		background: color-mix(in srgb, deeppink 12%, var(--bg-light));
+	}
+
+	.pf-stack__play:focus-visible {
+		outline: 3px solid deeppink;
+		outline-offset: 2px;
+	}
+
+	/* The class is only added after a click, and never when the reader prefers reduced motion */
+	.is-playing [data-step] {
+		animation: pf-appear 0.15s linear calc(var(--at) * 1ms) both;
+	}
+
+	.is-playing [data-step='first'] {
+		--at: var(--first);
+	}
+
+	.is-playing [data-step='headline'] {
+		--at: var(--headline);
+	}
+
+	.is-playing [data-step='photo'] {
+		--at: var(--photo);
+	}
+
+	.is-playing .pf-stack__head {
+		animation: pf-run 5s linear both;
+	}
+
+	@keyframes pf-appear {
+		from {
+			opacity: 0;
+		}
+	}
+
+	@keyframes pf-run {
+		to {
+			transform: none;
+		}
+	}
+
+	@container (inline-size < 34rem) {
+		.pf-stack__result {
+			grid-template-columns: minmax(0, 1fr);
+			padding: 1rem 1.1rem;
+		}
+
+		.pf-stack__phone {
+			inline-size: min(100%, 9rem);
+			margin-inline: auto;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.pf-stack__play {
+			display: none;
+		}
+	}
+
+	@media (forced-colors: active) {
+		.pf-stack__mark,
+		.pf-stack__key,
+		.pf-stack__head {
+			forced-color-adjust: none;
+			background: CanvasText;
+		}
+	}
+</style>
+
+<script>
+	const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+	document.querySelectorAll<HTMLElement>('.pf-stack').forEach((demo) => {
+		const combos: Record<string, [number, number, number]> = JSON.parse(demo.dataset.combos ?? '{}');
+		const boxes = [...demo.querySelectorAll<HTMLInputElement>('input')];
+		const steps = ['first', 'headline', 'photo'];
+		let timer = 0;
+
+		const play = () => {
+			if (reduced.matches) return;
+			clearTimeout(timer);
+			demo.classList.remove('is-playing');
+			void demo.offsetWidth; // restart the animations
+			demo.classList.add('is-playing');
+			timer = window.setTimeout(() => demo.classList.remove('is-playing'), 5200);
+		};
+
+		const update = () => {
+			const times = combos[boxes.map((box) => Number(box.checked)).join('')];
+			if (!times) return;
+			steps.forEach((step, i) => {
+				demo.style.setProperty(`--${step}`, String(times[i]));
+				const label = demo.querySelector(`[data-time='${step}']`);
+				if (label) label.textContent = (times[i] / 1000).toFixed(2);
+			});
+			play();
+		};
+
+		boxes.forEach((box) => box.addEventListener('change', update));
+		demo.querySelector('.pf-stack__play')?.addEventListener('click', play);
+	});
+</script>

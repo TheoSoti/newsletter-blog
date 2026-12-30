@@ -1,0 +1,157 @@
+---
+import './perf-demo.css';
+import { baseline, fixes, noise } from './data';
+
+const max = Math.max(...fixes.map((fix) => -fix.photo));
+const seconds = (ms: number) => `${(Math.abs(ms) / 1000).toFixed(2)}\u00a0s`;
+const describe = (ms: number) =>
+	Math.abs(ms) <= noise ? 'No change' : `${seconds(ms)} ${ms < 0 ? 'sooner' : 'later'}`;
+---
+
+<div class="pf-demo pf-ranking">
+	<table role="table">
+		<caption>
+			Each fix tested alone. The original page shows its headline after {seconds(baseline.headline)}
+			and its main photo after {seconds(baseline.photo)}.
+		</caption>
+		<thead role="rowgroup">
+			<tr role="row">
+				<th scope="col" role="columnheader">Fix</th>
+				<th scope="col" role="columnheader">Main photo</th>
+				<th scope="col" role="columnheader">Headline</th>
+			</tr>
+		</thead>
+		<tbody role="rowgroup">
+			{
+				fixes.map((fix) => (
+					<tr role="row">
+						<th scope="row" role="rowheader">{fix.name}</th>
+						<td class="pf-ranking__photo" role="cell">
+							{fix.photo < -noise && (
+								<span class="pf-ranking__bar" style={`--size: ${(-fix.photo / max).toFixed(3)}`} />
+							)}
+							<span class="pf-ranking__label" aria-hidden="true">Photo: </span>
+							<span class="pf-num">{describe(fix.photo)}</span>
+						</td>
+						<td class:list={['pf-ranking__headline', { 'is-later': fix.headline > noise }]} role="cell">
+							<span class="pf-ranking__label" aria-hidden="true">Headline: </span>
+							<span class="pf-num">{describe(fix.headline)}</span>
+						</td>
+					</tr>
+				))
+			}
+		</tbody>
+	</table>
+</div>
+
+<style>
+	table {
+		inline-size: 100%;
+		border-collapse: collapse;
+		font-size: 0.88rem;
+		line-height: 1.35;
+	}
+
+	caption {
+		padding-block-end: 0.85rem;
+		font-size: 0.88rem;
+		line-height: 1.5;
+		text-align: start;
+	}
+
+	th,
+	td {
+		padding: 0.6rem 0.75rem 0.6rem 0;
+		border-block-end: 1px solid color-mix(in srgb, var(--border) 25%, transparent);
+		text-align: start;
+		vertical-align: middle;
+	}
+
+	tbody tr:last-child > * {
+		border-block-end: 0;
+	}
+
+	thead th {
+		border-block-end: 2px solid var(--border);
+		font-weight: 700;
+	}
+
+	tbody th {
+		inline-size: 34%;
+		font-weight: 600;
+	}
+
+	.pf-ranking__photo {
+		inline-size: 40%;
+	}
+
+	.pf-ranking__bar {
+		display: block;
+		inline-size: max(3px, calc(var(--size) * 100%));
+		block-size: 0.7rem;
+		margin-block-end: 0.25rem;
+		border-start-end-radius: 4px;
+		border-end-end-radius: 4px;
+		background: deeppink;
+	}
+
+	/* "Later" is bad news: say it with weight and a mark, not only with words in a column */
+	.is-later .pf-num {
+		font-weight: 700;
+	}
+
+	.is-later .pf-num::before {
+		content: '▲ ' / '';
+		color: deeppink;
+		font-size: 0.75em;
+	}
+
+	.pf-ranking__label {
+		display: none;
+	}
+
+	@container (inline-size < 34rem) {
+		table,
+		tbody,
+		caption {
+			display: block;
+		}
+
+		thead {
+			position: absolute;
+			inline-size: 1px;
+			block-size: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
+
+		tbody tr {
+			display: grid;
+			gap: 0.3rem;
+			padding-block: 0.8rem;
+			border-block-end: 1px solid color-mix(in srgb, var(--border) 25%, transparent);
+		}
+
+		tbody tr:last-child {
+			border-block-end: 0;
+		}
+
+		tbody th,
+		td {
+			inline-size: auto;
+			padding: 0;
+			border: 0;
+		}
+
+		.pf-ranking__label {
+			display: inline;
+			color: var(--small-text);
+		}
+	}
+
+	@media (forced-colors: active) {
+		.pf-ranking__bar {
+			background: CanvasText;
+		}
+	}
+</style>

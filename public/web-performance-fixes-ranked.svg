@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+	<title id="title">Performance fixes, ranked</title>
+	<desc id="desc">A bar chart of eight performance fixes. A smaller photo saves the most time, and two fixes save none.</desc>
+
+	<rect width="1200" height="630" fill="hsl(32, 100%, 97%)" />
+
+	<g font-family="Arial, sans-serif">
+		<rect x="230" y="78" width="740" height="490" rx="14" fill="#111" />
+		<rect x="230" y="68" width="740" height="490" rx="14" fill="white" stroke="#111" stroke-width="3" />
+		<text x="270" y="118" fill="#111" font-size="26" font-weight="700">Time saved</text>
+
+		<text x="270" y="170" fill="#111" font-size="22" font-weight="700">Smaller photo</text>
+		<path d="M470 150h424a6 6 0 0 1 6 6v14a6 6 0 0 1 -6 6H470z" fill="deeppink" />
+		<text x="270" y="220" fill="#111" font-size="22">Preload</text>
+		<path d="M470 200h174a6 6 0 0 1 6 6v14a6 6 0 0 1 -6 6H470z" fill="#8b8f98" />
+		<text x="270" y="270" fill="#111" font-size="22" font-weight="700">Prerender</text>
+		<path d="M470 250h168a6 6 0 0 1 6 6v14a6 6 0 0 1 -6 6H470z" fill="deeppink" />
+		<text x="270" y="320" fill="#111" font-size="22" font-weight="700">CSS motion</text>
+		<path d="M470 300h104a6 6 0 0 1 6 6v14a6 6 0 0 1 -6 6H470z" fill="deeppink" />
+		<text x="270" y="370" fill="#111" font-size="22">Native UI</text>
+		<path d="M470 350h60a6 6 0 0 1 6 6v14a6 6 0 0 1 -6 6H470z" fill="#8b8f98" />
+		<text x="270" y="420" fill="#111" font-size="22">Split bundle</text>
+		<path d="M470 400h30a6 6 0 0 1 6 6v14a6 6 0 0 1 -6 6H470z" fill="#8b8f98" />
+		<text x="270" y="470" fill="#111" font-size="22">Fonts</text>
+		<text x="270" y="520" fill="#111" font-size="22">React.memo</text>
+
+		<path d="M470 140V536" stroke="#111" stroke-width="3" />
+	</g>
+</svg>

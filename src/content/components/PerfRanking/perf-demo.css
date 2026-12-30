@@ -1,0 +1,88 @@
+/* Shared styles for the performance ranking demos. Every class uses the pf- prefix. */
+
+.pf-demo {
+	container-type: inline-size;
+	display: grid;
+	gap: 1rem;
+	padding: 0.85rem;
+	background: var(--bg-light);
+	color: var(--text);
+}
+
+.pf-demo__intro {
+	margin: 0;
+	font-size: 0.88rem;
+	line-height: 1.5;
+}
+
+.pf-demo__controls {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.45rem;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	min-inline-size: 0;
+}
+
+.pf-demo__controls legend {
+	inline-size: 100%;
+	margin-block-end: 0.35rem;
+	padding: 0;
+	font-size: 0.85rem;
+	font-weight: 700;
+}
+
+.pf-demo__controls label {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+	min-block-size: 2.75rem;
+	padding: 0.4rem 0.8rem;
+	border: 1px solid var(--border);
+	border-radius: 999px;
+	background: var(--background);
+	font-size: 0.88rem;
+	line-height: 1.25;
+	cursor: pointer;
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.pf-demo__controls label:has(input:checked) {
+	border-color: deeppink;
+	background: color-mix(in srgb, deeppink 12%, var(--background));
+	font-weight: 600;
+}
+
+.pf-demo__controls label:has(input:focus-visible) {
+	outline: 3px solid deeppink;
+	outline-offset: 2px;
+}
+
+.pf-demo__controls input {
+	flex: none;
+	inline-size: 1rem;
+	block-size: 1rem;
+	margin: 0;
+	accent-color: deeppink;
+}
+
+.pf-demo__controls input:focus-visible {
+	outline: none; /* the ring is on the label */
+}
+
+.pf-num {
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+@media (forced-colors: active) {
+	.pf-demo__controls label:has(input:checked) {
+		outline: 2px solid Highlight;
+	}
+
+	.pf-demo__controls label:has(input:focus-visible) {
+		outline: 3px solid Highlight;
+	}
+}
