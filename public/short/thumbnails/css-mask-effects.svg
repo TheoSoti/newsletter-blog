@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="204" viewBox="0 0 480 204" font-family="system-ui, -apple-system, 'Segoe UI', Arial, sans-serif">
+	<rect width="480" height="204" fill="#fff8f0"/>
+	<defs><clipPath id="m"><path d="M70 62L420 34L428 58L396 62L440 84L404 92L446 118L400 122L418 150L300 156L306 168L96 172L104 150L46 142L88 126L36 104L82 96L52 74L92 80z"/></clipPath></defs><g clip-path="url(#m)"><rect x="0" y="0" width="480" height="204" fill="#bfe0ee"/><circle cx="330" cy="72" r="22" fill="#f5c84b"/><path d="M40 204L170 60L300 204z" fill="#367d59"/><path d="M190 204L320 100L470 204z" fill="#94d1b3"/><text x="240" y="124.2" font-size="52" font-weight="700" fill="#fff" text-anchor="middle">mask</text></g>
+</svg>

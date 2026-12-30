@@ -26,6 +26,8 @@ const short = defineCollection({
     // Transform string to Date object
     pubDate: z.coerce.date(),
     heroImage: z.string().optional(),
+    // Card preview, 480x204 SVG in /short/thumbnails/
+    thumbnail: z.string().optional(),
     updatedDate: z.coerce.date().optional(),
     tags: z.array(z.string()).optional().default([]),
   }),

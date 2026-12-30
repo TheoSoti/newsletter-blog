@@ -364,7 +364,9 @@ Rules:
 ### 5.5 Short card
 
 - Entire card is one link.
-- No thumbnail by default.
+- Thumbnail spans the card width, uses a `2px` bottom divider, and keeps its native ratio so nothing is cropped.
+- Thumbnails are static `480x204` SVG files in `public/short/thumbnails/`, named after the slug and set with `thumbnail` in the frontmatter.
+- Draw one idea per thumbnail: warm paper background, near-black outlines, green and mint first, pink only to point at the feature. Keep text at `14px` or more in the SVG.
 - Date is muted and smaller than the title.
 - Use the same border, radius, shadow, and press behavior as article cards.
 - Keep the layout compact enough to scan in a three-column archive.

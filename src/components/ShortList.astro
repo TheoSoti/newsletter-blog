@@ -8,10 +8,17 @@ const shortSlug = getShortSlug(post.id);
 
 <li class="card">
 	<a href={`/short/${shortSlug}/`}>
-		<span>
-			<FormattedDate date={post.data.pubDate} />
-		</span>
-		{post.data.title}
+		{
+			post.data.thumbnail && (
+				<img src={post.data.thumbnail} alt="" width="480" height="204" loading="lazy" decoding="async" />
+			)
+		}
+		<div class="content">
+			<span>
+				<FormattedDate date={post.data.pubDate} />
+			</span>
+			{post.data.title}
+		</div>
 	</a>
 </li>
 
@@ -23,9 +30,14 @@ const shortSlug = getShortSlug(post.id);
 	img {
 		border-radius: 4px 4px 0 0;
 		border-bottom: 2px solid var(--border);
-		object-fit: cover;
+		display: block;
 		width: 100%;
-		height: 150px;
+		height: auto;
+	}
+	.content {
+		display: flex;
+		flex-direction: column;
+		padding: 1em;
 	}
 	a {
 		border-radius: 6px;
@@ -40,7 +52,6 @@ const shortSlug = getShortSlug(post.id);
 		transition-property: box-shadow, transform;
 		transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 		transition-duration: 0.15s;
-		padding: 1em 1em;
 		line-height: 1.2;
 	}
 	a:hover,
@@ -53,14 +64,7 @@ const shortSlug = getShortSlug(post.id);
 		outline: 2px solid var(--text);
 		border-radius: 4px;
 	}
-	h3 {
-		padding: 0.5em 1rem 0.2em;
-		font-size: 1em;
-		line-height: 1.4;
-		margin: 0;
-	}
 	span {
-		margin-bottom: 0.5em;
 		font-size: 0.7em;
 		margin-bottom: 0.5em;
 		color: var(--small-text);

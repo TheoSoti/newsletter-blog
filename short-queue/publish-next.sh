@@ -22,15 +22,18 @@ fi
 
 mdx=${queue[0]}
 gif=${mdx%.mdx}.gif
+svg=${mdx%.mdx}.svg
 slug=$(basename "$mdx" .mdx | sed -E 's/^[0-9]+-//')
 
 [ -f "$gif" ] || { echo "Missing visual: $gif" >&2; exit 1; }
+[ -f "$svg" ] || { echo "Missing thumbnail: $svg" >&2; exit 1; }
 existing=(src/content/short/*/"$slug".mdx)
 [ ${#existing[@]} -eq 0 ] || { echo "Slug already used: ${existing[0]}" >&2; exit 1; }
 
-mkdir -p "src/content/short/$month" "public/short/$month"
+mkdir -p "src/content/short/$month" "public/short/$month" public/short/thumbnails
 sed -e "s/__PUB_DATE__/$today/g" -e "s/__MONTH__/$month/g" "$mdx" > "src/content/short/$month/$slug.mdx"
 mv "$gif" "public/short/$month/$slug.gif"
+mv "$svg" "public/short/thumbnails/$slug.svg"
 rm "$mdx"
 echo "Published $slug ($((${#queue[@]} - 1)) left)."
 if [ -n "${GITHUB_OUTPUT:-}" ]; then echo "slug=$slug" >> "$GITHUB_OUTPUT"; fi

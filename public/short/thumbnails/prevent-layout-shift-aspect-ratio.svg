@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="204" viewBox="0 0 480 204" font-family="system-ui, -apple-system, 'Segoe UI', Arial, sans-serif">
+	<rect width="480" height="204" fill="#fff8f0"/>
+	<rect x="130" y="16" width="220" height="172" rx="6" fill="#fff" stroke="#171717" stroke-width="2.5"/><rect x="144" y="30" width="192" height="96" rx="4" fill="#dcefe5"/><path d="M144 30L336 126M336 30L144 126" fill="none" stroke="#94d1b3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="196.1" y="60.9" width="87.9" height="34.2" rx="6" fill="#fff" stroke="#171717" stroke-width="2.5"/><text x="240" y="84.3" font-size="18" font-weight="700" fill="#171717" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">16 / 9</text><rect x="144" y="140" width="120" height="10" rx="3" fill="#171717"/><rect x="144" y="160" width="180" height="7" rx="3" fill="#e0d6ca"/>
+</svg>
