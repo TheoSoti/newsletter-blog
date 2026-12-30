@@ -6,6 +6,9 @@ import { getCollection } from 'astro:content';
 import ShortList from '../../components/ShortList.astro';
 import ItemList from '../../components/microdatas/ItemList.astro';
 import Newsletter from '../../components/Newsletter.astro';
+import ArchiveSearch from '../../components/ArchiveSearch.astro';
+import { getSearchText } from '../../utils/searchText';
+import { getShortSlug } from '../../utils/shortSlug';
 
 const posts = (await getCollection('short')).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 ---
@@ -56,8 +59,15 @@ const posts = (await getCollection('short')).sort((a, b) => b.data.pubDate.value
           captivating reads that offer a concise overview of various topics. Perfect for satisfying your curiosity and
           broadening your horizons in a flash.
         </p>
-        <ul>
-          {posts.map((post) => <ShortList post={post} />)}
+        <ArchiveSearch
+          noun="short"
+          total={posts.length}
+          listId="short-list"
+          placeholder="flexbox, :has(), scroll…"
+          otherArchive={{ href: '/blog/', label: 'Search the blog instead' }}
+        />
+        <ul id="short-list">
+          {posts.map((post) => <ShortList post={post} searchText={getSearchText(post.data, getShortSlug(post.id))} />)}
         </ul>
       </section>
     </main>

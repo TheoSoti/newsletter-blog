@@ -2,11 +2,11 @@
 import FormattedDate from './FormattedDate.astro';
 import { getShortSlug } from '../utils/shortSlug';
 
-const { post } = Astro.props;
+const { post, searchText } = Astro.props;
 const shortSlug = getShortSlug(post.id);
 ---
 
-<li class="card">
+<li class="card" data-search={searchText}>
 	<a href={`/short/${shortSlug}/`}>
 		{
 			post.data.thumbnail && (

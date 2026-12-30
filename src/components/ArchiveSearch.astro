@@ -1,0 +1,266 @@
+---
+import { MagnifyingGlassIcon, XIcon } from '@phosphor-icons/react/ssr';
+
+interface Props {
+	/** Singular name of what is listed, e.g. "short". */
+	noun: string;
+	total: number;
+	/** id of the list whose items carry a data-search attribute. */
+	listId: string;
+	placeholder: string;
+	/** Where to send readers when nothing matches. */
+	otherArchive: { href: string; label: string };
+}
+
+const { noun, total, listId, placeholder, otherArchive } = Astro.props;
+---
+
+<archive-search class="archive-search" data-list={listId} data-noun={noun}>
+	<search>
+		<form class="archive-search__form" action={Astro.url.pathname}>
+			<label class="archive-search__label" for="archive-search-input">Search {noun}s</label>
+			<div class="archive-search__field">
+				<MagnifyingGlassIcon className="archive-search__icon" size={20} weight="bold" aria-hidden="true" />
+				<input
+					class="archive-search__input"
+					id="archive-search-input"
+					type="search"
+					name="q"
+					placeholder={placeholder}
+					autocomplete="off"
+					autocapitalize="none"
+					spellcheck="false"
+					enterkeyhint="search"
+					aria-controls={listId}
+				/>
+				<button class="archive-search__clear" type="button" aria-label="Clear search" data-clear hidden>
+					<XIcon size={20} weight="bold" aria-hidden="true" />
+				</button>
+			</div>
+			<p class="archive-search__status" role="status" data-status>{total} {noun}s</p>
+		</form>
+	</search>
+	<div class="archive-search__empty" data-empty hidden>
+		<p class="archive-search__empty-title">No {noun}s match “<span data-query></span>”</p>
+		<p>Try a shorter word or a CSS property name.</p>
+		<div class="archive-search__actions">
+			<button class="archive-search__reset button" type="button" data-clear>Clear search</button>
+			<a href={otherArchive.href} data-other>{otherArchive.label}</a>
+		</div>
+	</div>
+</archive-search>
+
+<noscript>
+	<style is:inline>
+		.archive-search {
+			display: none;
+		}
+	</style>
+</noscript>
+
+<script>
+	import { matchesSearch, normalizeSearch } from '../utils/searchText';
+
+	class ArchiveSearch extends HTMLElement {
+		connectedCallback() {
+			const list = document.getElementById(this.dataset.list ?? '');
+			const input = this.querySelector('input');
+			const form = this.querySelector('form');
+			const status = this.querySelector<HTMLElement>('[data-status]');
+			const empty = this.querySelector<HTMLElement>('[data-empty]');
+			const queryLabel = this.querySelector<HTMLElement>('[data-query]');
+			const other = this.querySelector<HTMLAnchorElement>('[data-other]');
+			const clearButton = this.querySelector<HTMLElement>('.archive-search__clear');
+			if (!list || !input || !form || !status || !empty || !queryLabel || !other || !clearButton) return;
+
+			const items = [...list.querySelectorAll<HTMLElement>('[data-search]')];
+			const noun = this.dataset.noun ?? '';
+			const plural = (count: number) => (count === 1 ? noun : `${noun}s`);
+			let urlTimer: number | undefined;
+
+			const filter = () => {
+				const raw = input.value.trim();
+				const query = normalizeSearch(raw);
+				let visible = 0;
+				for (const item of items) {
+					const isMatch = !query || matchesSearch(item.dataset.search ?? '', query);
+					item.hidden = !isMatch;
+					if (isMatch) visible++;
+				}
+				clearButton.hidden = !input.value;
+				empty.hidden = visible > 0;
+				queryLabel.textContent = raw;
+				status.textContent = query
+					? `${visible} of ${items.length} ${plural(items.length)}`
+					: `${items.length} ${plural(items.length)}`;
+
+				const otherUrl = new URL(other.href);
+				if (raw) otherUrl.searchParams.set('q', raw);
+				else otherUrl.searchParams.delete('q');
+				other.href = otherUrl.href;
+			};
+
+			const syncUrl = () => {
+				window.clearTimeout(urlTimer);
+				const url = new URL(location.href);
+				const raw = input.value.trim();
+				if (raw) url.searchParams.set('q', raw);
+				else url.searchParams.delete('q');
+				if (url.href !== location.href) history.replaceState(history.state, '', url);
+			};
+
+			const clear = () => {
+				input.value = '';
+				filter();
+				syncUrl();
+				input.focus();
+			};
+
+			input.addEventListener('input', () => {
+				filter();
+				// Browsers rate-limit replaceState, so wait for a pause in typing.
+				window.clearTimeout(urlTimer);
+				urlTimer = window.setTimeout(syncUrl, 250);
+			});
+			input.addEventListener('keydown', (event) => {
+				if (event.key === 'Escape' && input.value) {
+					event.preventDefault();
+					clear();
+				}
+			});
+			form.addEventListener('submit', (event) => {
+				event.preventDefault();
+				syncUrl();
+				// Closes the on-screen keyboard so the results are visible.
+				if (matchMedia('(pointer: coarse)').matches) input.blur();
+			});
+			this.querySelectorAll('[data-clear]').forEach((button) => button.addEventListener('click', clear));
+
+			input.value = new URLSearchParams(location.search).get('q') ?? input.value;
+			filter();
+		}
+	}
+
+	customElements.define('archive-search', ArchiveSearch);
+</script>
+
+<style>
+	.archive-search {
+		display: block;
+		margin-block: 1.5rem;
+	}
+	.archive-search__form {
+		display: grid;
+		gap: 0.5rem 1.25rem;
+	}
+	.archive-search__label {
+		font-weight: 600;
+		line-height: 1.2;
+	}
+	.archive-search__field {
+		position: relative;
+		min-width: 0;
+	}
+	.archive-search__field > :global(.archive-search__icon) {
+		position: absolute;
+		inset-block: 0;
+		inset-inline-start: 0.875rem;
+		margin-block: auto;
+		pointer-events: none;
+	}
+	.archive-search__input {
+		appearance: none;
+		width: 100%;
+		height: 48px;
+		margin: 0;
+		padding-inline: 2.75rem 3rem;
+		border: 2px solid var(--border);
+		border-radius: 6px;
+		background-color: var(--bg-light);
+		color: var(--text);
+		font-family: inherit;
+		font-size: max(16px, 1em);
+		touch-action: manipulation;
+	}
+	.archive-search__input:focus-visible {
+		border-radius: 6px;
+	}
+	.archive-search__input::placeholder {
+		color: var(--small-text);
+		opacity: 1;
+	}
+	.archive-search__input::-webkit-search-cancel-button {
+		display: none;
+	}
+	.archive-search__clear {
+		position: absolute;
+		inset-block: 2px;
+		inset-inline-end: 2px;
+		display: grid;
+		place-items: center;
+		width: 44px;
+		padding: 0;
+		border: 0;
+		border-radius: 4px;
+		background: transparent;
+		color: var(--text);
+		cursor: pointer;
+		touch-action: manipulation;
+	}
+	.archive-search__clear:hover {
+		background-color: var(--main);
+		color: var(--black);
+	}
+	.archive-search__clear:focus-visible {
+		outline-offset: -4px;
+	}
+	.archive-search__status {
+		margin: 0;
+		color: var(--small-text);
+		font-size: 0.9em;
+		font-variant-numeric: tabular-nums;
+		line-height: 1.4;
+	}
+	.archive-search__empty {
+		margin-block-start: 2rem;
+	}
+	.archive-search__empty p {
+		margin: 0;
+	}
+	.archive-search__empty .archive-search__empty-title {
+		font-size: 1.3em;
+		font-weight: 500;
+		line-height: 1.3;
+		overflow-wrap: anywhere;
+	}
+	.archive-search__actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 1rem 1.5rem;
+		margin-block-start: 1rem;
+	}
+	.archive-search__actions a {
+		padding-block: 0.5rem;
+	}
+	.archive-search__reset {
+		min-height: 44px;
+		padding-inline: 1rem;
+		font-family: inherit;
+		font-size: 1em;
+		touch-action: manipulation;
+	}
+	[hidden] {
+		display: none;
+	}
+	@media (min-width: 37.5em) {
+		.archive-search__form {
+			grid-template-columns: minmax(0, 30rem) auto;
+			align-items: center;
+			justify-content: start;
+		}
+		.archive-search__label {
+			grid-column: 1 / -1;
+		}
+	}
+</style>

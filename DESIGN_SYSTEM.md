@@ -441,6 +441,14 @@ Both variants:
 - Social links use the compact pressed-object treatment.
 - New icons should come from Phosphor. Existing legacy inline SVGs can be migrated gradually.
 
+### 5.13 Archive search
+
+- `ArchiveSearch` filters the cards already on the page, using title, slug, description, and tags.
+- Visible label, `48px` input, `2px` border, `6px` radius, no shadow. The result count sits beside it, below it on mobile.
+- The query lives in `?q=`, so a filtered list can be shared and survives Back.
+- The empty state always offers a clear button and a link to the same search in the other archive.
+- Hidden without JavaScript, where every card stays visible.
+
 ## 6. Page templates
 
 ### 6.1 Homepage
@@ -459,7 +467,7 @@ Keep article and short grids visually related but distinguish them through image
 ### 6.2 Archive page
 
 - H1, short supporting H2, and one concise introduction.
-- Cards begin immediately after the introduction.
+- Archive search sits after the introduction, then the cards.
 - Grid changes from 1 to 2 to 3 columns.
 - Newsletter and footer close the page.
 - Do not add category filters until there is enough content to justify them.
