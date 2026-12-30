@@ -7,6 +7,16 @@ import react from '@astrojs/react';
 // https://astro.build/config
 export default defineConfig({
   site: 'https://theosoti.com',
+  // Astro 7 defaults to 'jsx', which drops the space between inline elements.
+  compressHTML: true,
+  vite: {
+    build: {
+      // Lightning CSS (the default) merges animation-timeline into the animation shorthand, which browsers reject.
+      cssMinify: 'esbuild',
+      // Same targets as Vite 7, so nested CSS is still flattened for older browsers.
+      cssTarget: ['chrome107', 'edge107', 'firefox104', 'safari16'],
+    },
+  },
   legacy: {
     collectionsBackwardsCompat: true,
   },

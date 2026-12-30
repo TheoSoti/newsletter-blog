@@ -3,7 +3,7 @@
 	publish = "dist"
 
 [build.environment]
-	NODE_VERSION = "22"
+	NODE_VERSION = "24"
 
 # The Tailwind article was replaced by the customizable select article (December 2026).
 [[redirects]]
