@@ -1,0 +1,52 @@
+---
+title: 'Choose between auto-fill and auto-fit in CSS Grid'
+description: 'auto-fill keeps the empty columns, auto-fit collapses them so your items stretch. See when to use each one in a responsive grid.'
+tags:
+  - CSS
+  - CSS tip
+  - CSS Grid
+  - CSS layout
+  - responsive design
+pubDate: '__PUB_DATE__'
+heroImage: '/short/__MONTH__/auto-fill-vs-auto-fit.gif'
+---
+
+<img
+	src="/short/__MONTH__/auto-fill-vs-auto-fit.gif"
+	alt="Three cards in two grids: with auto-fill they keep their width, with auto-fit they stretch to fill the row"
+	width="864"
+	height="1080"
+	style="width: 400px; max-width: 100%; height: auto; margin: 2em auto 1em; display: block; border: 4px solid var(--border)"
+/>
+
+## They look the same until you have too few items.
+
+Both keywords create as many columns as the container can hold:
+
+```css
+.grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+```
+
+With `auto-fill`, the browser keeps the extra columns even when they are empty. Three cards keep the width of one column each, and the empty columns take the rest of the row.
+
+With `auto-fit`, the empty columns collapse to zero:
+
+```css
+.grid {
+	grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+```
+
+The three cards stretch and fill the whole row.
+
+When the container gets narrow, both behave the same, because every column has an item in it.
+
+My rule:
+
+- `auto-fit` when the items should fill the row.
+- `auto-fill` when every card should keep the same width, however many there are.
+
+Both are Baseline Widely available. For a version that never overflows small screens, see this [responsive grid in one line](/short/one-liner-responsive-layout/).

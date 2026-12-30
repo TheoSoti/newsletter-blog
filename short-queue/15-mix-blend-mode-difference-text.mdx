@@ -1,0 +1,46 @@
+---
+title: 'Keep text readable with mix-blend-mode: difference'
+description: 'Make text flip between black and white when the background changes behind it, even in the middle of a word.'
+tags:
+  - CSS
+  - CSS tip
+  - CSS typography
+  - CSS effects
+pubDate: '__PUB_DATE__'
+heroImage: '/short/__MONTH__/mix-blend-mode-difference-text.gif'
+---
+
+<img
+	src="/short/__MONTH__/mix-blend-mode-difference-text.gif"
+	alt="A black block moves behind a heading and the letters over it turn white"
+	width="864"
+	height="1080"
+	style="width: 400px; max-width: 100%; height: auto; margin: 2em auto 1em; display: block; border: 4px solid var(--border)"
+/>
+
+## The background changes, and your text changes with it.
+
+White text disappears on a light background, and black text disappears on a dark one. When the background moves behind the text, neither color works all the time.
+
+`mix-blend-mode: difference` flips it for you:
+
+```css
+.hero {
+	isolation: isolate;
+}
+
+.hero h1 {
+	color: white;
+	mix-blend-mode: difference;
+}
+```
+
+`difference` subtracts the colors. White text over black stays white. White text over a light area becomes almost black. It happens pixel by pixel, so a single letter can have both colors.
+
+`isolation: isolate` keeps the blend inside `.hero`, so the text doesn't mix with the rest of the page. Give `.hero` its own background, because the text needs something to blend with.
+
+It works best over black or very light areas. With mid-tone colors the result gets hard to read, so check the contrast on your real backgrounds.
+
+I like it for a progress bar with its percentage on top, or a cursor follower.
+
+`mix-blend-mode` is Baseline Widely available. Read more about [isolation: isolate](/short/isolation-isolate-property/).

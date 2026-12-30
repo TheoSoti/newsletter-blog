@@ -1,0 +1,52 @@
+---
+title: 'Open dropdowns with the keyboard using :focus-within'
+description: 'A dropdown that only opens on hover is unreachable with the Tab key. Add :focus-within to open it for keyboard users too.'
+tags:
+  - CSS
+  - CSS tip
+  - CSS selectors
+  - accessibility
+pubDate: '__PUB_DATE__'
+heroImage: '/short/__MONTH__/dropdown-focus-within.gif'
+---
+
+<img
+	src="/short/__MONTH__/dropdown-focus-within.gif"
+	alt="Pressing Tab leaves the hover-only menu closed while the menu with :focus-within opens"
+	width="864"
+	height="1080"
+	style="width: 400px; max-width: 100%; height: auto; margin: 2em auto 1em; display: block; border: 4px solid var(--border)"
+/>
+
+## Your dropdown opens on hover. Now press Tab.
+
+The button gets focus and the menu never shows up. `:focus-within` fixes it:
+
+```css
+.dropdown .menu {
+	display: none;
+}
+
+.dropdown:hover .menu,
+.dropdown:focus-within .menu {
+	display: block;
+}
+```
+
+`:focus-within` matches an element when it, or anything inside it, has focus. Tab to the button and the menu opens. Tab through the links and it stays open, because the focus is still inside the dropdown. Tab out and it closes.
+
+The trigger has to be focusable, so use a real button:
+
+```html
+<div class="dropdown">
+	<button type="button">Products</button>
+	<div class="menu">
+		<a href="/pricing">Pricing</a>
+		<a href="/docs">Docs</a>
+	</div>
+</div>
+```
+
+A complete menu also needs `aria-expanded` and a way to close it with Escape, which takes a bit of JavaScript. This selector already makes the links reachable without a mouse.
+
+`:focus-within` is Baseline Widely available. Here are [all the CSS focus states](/short/4-css-focus-states/).

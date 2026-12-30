@@ -1,0 +1,35 @@
+# Publishes one short a day from short-queue/. Netlify deploys on the resulting push.
+# To pause it: GitHub > Actions > Publish next short > Disable workflow.
+name: Publish next short
+
+on:
+  schedule:
+    - cron: '23 7 * * *' # 8:23 in Paris in winter, 9:23 in summer
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-short
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - id: short
+        run: bash short-queue/publish-next.sh
+
+      - if: steps.short.outputs.slug
+        env:
+          SLUG: ${{ steps.short.outputs.slug }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A short-queue src/content/short public/short
+          git commit -m "Add short: $SLUG"
+          git pull --rebase
+          git push

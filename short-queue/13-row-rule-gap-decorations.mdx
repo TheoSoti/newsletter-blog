@@ -1,0 +1,54 @@
+---
+title: 'Draw lines between items with CSS row-rule'
+description: 'Replace border-bottom and :last-child overrides with row-rule, a new property that draws separators inside the gap.'
+tags:
+  - CSS
+  - modern CSS
+  - CSS layout
+  - experimental CSS
+  - progressive enhancement
+pubDate: '__PUB_DATE__'
+heroImage: '/short/__MONTH__/row-rule-gap-decorations.gif'
+---
+
+<img
+	src="/short/__MONTH__/row-rule-gap-decorations.gif"
+	alt="Two lists: borders stick to each item in the first one, lines stay centered in the gap in the second one"
+	width="864"
+	height="1080"
+	style="width: 400px; max-width: 100%; height: auto; margin: 2em auto 1em; display: block; border: 4px solid var(--border)"
+/>
+
+## CSS can draw the line inside the gap.
+
+To separate list items, most of us write this:
+
+```css
+.item {
+	border-bottom: 2px solid green;
+}
+
+.item:last-child {
+	border-bottom: none;
+}
+```
+
+It works, but the line belongs to the item. As soon as you add a `gap`, it sits at the top of the space instead of in the middle.
+
+`row-rule` puts it in the gap:
+
+```css
+.list {
+	display: grid;
+	gap: 24px;
+	row-rule: 2px solid green;
+}
+```
+
+The browser draws the line between two rows, so there is never one after the last item. If you change the gap, the line stays centered.
+
+`column-rule` does the same for vertical lines, and `rule` sets both. They work with grid and flexbox, and they are part of a feature called gap decorations.
+
+Only Chrome and Edge 149+ support it for now. Other browsers don't draw the lines and the list stays readable, so use it as a progressive enhancement.
+
+If the separators matter for your design, keep the border version for now.

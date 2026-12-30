@@ -1,0 +1,63 @@
+---
+title: 'Create floating labels with :placeholder-shown'
+description: 'Move the label above the field when it has focus or a value, using CSS only and a placeholder that contains a single space.'
+tags:
+  - CSS
+  - CSS tip
+  - HTML forms
+  - CSS selectors
+  - JavaScript alternatives
+pubDate: '__PUB_DATE__'
+heroImage: '/short/__MONTH__/floating-labels-placeholder-shown.gif'
+---
+
+<img
+	src="/short/__MONTH__/floating-labels-placeholder-shown.gif"
+	alt="A label sits inside an email field, then slides up and gets smaller when the user types"
+	width="864"
+	height="1080"
+	style="width: 400px; max-width: 100%; height: auto; margin: 2em auto 1em; display: block; border: 4px solid var(--border)"
+/>
+
+## CSS can tell whether a field is empty.
+
+With floating labels, the label sits inside the field, then slides up once you start typing. Many versions use JavaScript to check the value, but you don't need it.
+
+Put the label after the input, and give the input a placeholder with a single space:
+
+```html
+<div class="field">
+	<input id="email" type="email" placeholder=" " />
+	<label for="email">Email</label>
+</div>
+```
+
+Then move the label:
+
+```css
+.field {
+	position: relative;
+}
+
+label {
+	position: absolute;
+	left: 12px;
+	top: 14px;
+	transform-origin: left;
+	transition: transform 0.25s;
+	pointer-events: none;
+}
+
+input:focus + label,
+input:not(:placeholder-shown) + label {
+	transform: translateY(-20px) scale(0.65);
+}
+```
+
+`:placeholder-shown` matches while the placeholder is visible, so while the field is empty. `:not(:placeholder-shown)` matches as soon as there is a value.
+
+The label drops back when the field is empty and loses focus. `pointer-events: none` lets a click on the label reach the field.
+
+Keep the real `<label>` linked with `for`. A placeholder can't replace it for screen readers.
+
+`:placeholder-shown` is Baseline Widely available. Next step: [validate the form with CSS only](/short/form-validation-css-only/).

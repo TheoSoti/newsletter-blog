@@ -1,0 +1,45 @@
+---
+title: 'Span the full grid with grid-column: 1 / -1'
+description: 'Make a header cover every column of a CSS grid, whatever the number of columns, with a negative line number.'
+tags:
+  - CSS
+  - CSS tip
+  - CSS Grid
+  - CSS layout
+  - responsive design
+pubDate: '__PUB_DATE__'
+heroImage: '/short/__MONTH__/grid-column-full-width.gif'
+---
+
+<img
+	src="/short/__MONTH__/grid-column-full-width.gif"
+	alt="A grid header set to 1 / 3 stays on two columns while a header set to 1 / -1 follows the full width of the grid"
+	width="864"
+	height="1080"
+	style="width: 400px; max-width: 100%; height: auto; margin: 2em auto 1em; display: block; border: 4px solid var(--border)"
+/>
+
+## Your header covers the grid, until a third column appears.
+
+`grid-column: 1 / 3` means "from line 1 to line 3". That is two columns, however many columns the grid has.
+
+Use a negative line number instead:
+
+```css
+.grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+}
+
+.header {
+	grid-column: 1 / -1;
+}
+```
+
+`-1` is the last line of the grid. The header starts at the first line and ends at the last one, with 2, 3 or 6 columns.
+
+It helps most with `repeat(auto-fill, ...)`, where the number of columns changes with the width.
+
+There is one limit: `-1` only counts the explicit grid, so the columns you declare in `grid-template-columns`. Columns the browser adds on its own are not included.
+
+CSS Grid is Baseline Widely available. You can also use line numbers to [overlap elements without position: absolute](/short/overlap-elements-with-css-grid/).

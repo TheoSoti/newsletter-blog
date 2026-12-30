@@ -1,0 +1,52 @@
+---
+title: 'Stack cards on scroll with position: sticky'
+description: 'Pile up cards as the user scrolls with position: sticky and a different top value for each card, calculated with sibling-index().'
+tags:
+  - CSS
+  - modern CSS
+  - CSS tip
+  - CSS layout
+  - JavaScript alternatives
+pubDate: '__PUB_DATE__'
+heroImage: '/short/__MONTH__/sticky-stacking-cards.gif'
+---
+
+<img
+	src="/short/__MONTH__/sticky-stacking-cards.gif"
+	alt="Cards stick one after the other near the top while scrolling and form a pile"
+	width="864"
+	height="1080"
+	style="width: 400px; max-width: 100%; height: auto; margin: 2em auto 1em; display: block; border: 4px solid var(--border)"
+/>
+
+## Each card sticks a little lower than the previous one.
+
+That is all you need to make cards pile up on scroll:
+
+```css
+.card {
+	position: sticky;
+	top: calc(sibling-index() * 28px);
+}
+```
+
+A card sticks when it reaches its `top` value. The next one keeps scrolling, sticks 28px lower and covers it. Only the top edge of each card stays visible, so you get a pile.
+
+`sibling-index()` returns the position of the card among its siblings. Add a fifth card and it stacks too, without a new rule.
+
+A sticky element only sticks inside its parent. When the parent leaves the screen, the whole pile scrolls away with it.
+
+`position: sticky` is Baseline Widely available. `sibling-index()` is Baseline Newly available since August 2026. For older browsers, set a variable on each card:
+
+```html
+<article class="card" style="--i: 1">...</article>
+<article class="card" style="--i: 2">...</article>
+```
+
+```css
+.card {
+	top: calc(var(--i) * 28px);
+}
+```
+
+If your cards don't stick at all, check the overflow of their parents: here is how to [fix position: sticky with overflow: clip](/short/sticky-not-working-overflow-clip/).

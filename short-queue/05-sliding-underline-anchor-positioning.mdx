@@ -1,0 +1,59 @@
+---
+title: 'Slide a nav underline with CSS anchor positioning'
+description: 'Make one underline slide to the active link with anchor-name and anchor-size(). You no longer need JavaScript to measure the links.'
+tags:
+  - CSS
+  - modern CSS
+  - CSS tip
+  - JavaScript alternatives
+  - CSS animations
+pubDate: '__PUB_DATE__'
+heroImage: '/short/__MONTH__/sliding-underline-anchor-positioning.gif'
+---
+
+<img
+	src="/short/__MONTH__/sliding-underline-anchor-positioning.gif"
+	alt="A single underline slides from one navigation link to the next as the active link changes"
+	width="864"
+	height="1080"
+	style="width: 400px; max-width: 100%; height: auto; margin: 2em auto 1em; display: block; border: 4px solid var(--border)"
+/>
+
+## The underline follows the active link.
+
+This effect used to need `getBoundingClientRect()` and a resize listener. Anchor positioning does the measuring for you.
+
+First, make the active link an anchor:
+
+```css
+nav a.active {
+	anchor-name: --active;
+}
+```
+
+Then attach a single underline to it:
+
+```css
+nav::after {
+	content: '';
+	position: absolute;
+	position-anchor: --active;
+	left: anchor(left);
+	top: anchor(bottom);
+	width: anchor-size(width);
+	border-top: 4px solid green;
+	transition:
+		left 0.4s,
+		width 0.4s;
+}
+```
+
+- `position-anchor` ties the underline to the active link.
+- `anchor(left)` and `anchor(bottom)` place it right under the link.
+- `anchor-size(width)` makes it as wide as the link.
+
+When the `active` class moves to another link, the anchor changes with it and the transition makes the underline slide. You still need something to move the class, such as your router or the server.
+
+Anchor positioning became Baseline Newly available in December 2026. If a browser can't animate the change, the underline goes straight to the new link, which is fine.
+
+For the basics, start with [CSS anchor positioning](/short/css-anchor-positioning/).
