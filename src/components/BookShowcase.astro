@@ -28,9 +28,12 @@ const highlights = ['125 pages', '27 practical examples', 'Pure CSS focus'];
 		>
 			<Picture
 				src={ebookCover}
-				formats={['avif', 'webp', 'png']}
+				formats={['avif']}
+				fallbackFormat="webp"
 				width="839"
 				height="1268"
+				widths={[320, 480, 720]}
+				sizes="(min-width: 980px) 360px, clamp(210px, 40vw, 320px)"
 				alt="You Don’t Need JavaScript ebook mockup"
 				class="book-showcase__cover"
 				loading="lazy"

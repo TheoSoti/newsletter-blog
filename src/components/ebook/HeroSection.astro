@@ -35,10 +35,13 @@ import bookMockup from '../../assets/ebook/book-professional-transparent.png';
 			<div class="background"></div>
 			<Picture
 				src={bookMockup}
-				formats={['avif', 'webp', 'png']}
+				formats={['avif']}
+				fallbackFormat="webp"
 				width="839"
 				class="book"
 				height="1268"
+				widths={[264, 396, 608, 839]}
+				sizes="(min-width: 43.75em) 19rem, 8.25rem"
 				alt="Hardcover mockup of You Don't Need JavaScript by Theo Soti"
 				fetchpriority="high"
 				loading="eager"

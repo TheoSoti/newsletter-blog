@@ -21,18 +21,22 @@ if [ -z "${FORCE:-}" ] && grep -rqiF "pubDate: '$today'" src/content/short; then
 fi
 
 mdx=${queue[0]}
-gif=${mdx%.mdx}.gif
-svg=${mdx%.mdx}.svg
+base=${mdx%.mdx}
+svg=$base.svg
 slug=$(basename "$mdx" .mdx | sed -E 's/^[0-9]+-//')
 
-[ -f "$gif" ] || { echo "Missing visual: $gif" >&2; exit 1; }
+# An AVIF needs a JPG still next to it: social networks can't read AVIF, so heroImage (the og:image) uses the still.
+if [ -f "$base.gif" ]; then visuals=(gif); else visuals=(avif jpg); fi
+for ext in "${visuals[@]}"; do
+	[ -f "$base.$ext" ] || { echo "Missing visual: $base.$ext" >&2; exit 1; }
+done
 [ -f "$svg" ] || { echo "Missing thumbnail: $svg" >&2; exit 1; }
 existing=(src/content/short/*/"$slug".mdx)
 [ ${#existing[@]} -eq 0 ] || { echo "Slug already used: ${existing[0]}" >&2; exit 1; }
 
 mkdir -p "src/content/short/$month" "public/short/$month" public/short/thumbnails
 sed -e "s/__PUB_DATE__/$today/g" -e "s/__MONTH__/$month/g" "$mdx" > "src/content/short/$month/$slug.mdx"
-mv "$gif" "public/short/$month/$slug.gif"
+for ext in "${visuals[@]}"; do mv "$base.$ext" "public/short/$month/$slug.$ext"; done
 mv "$svg" "public/short/thumbnails/$slug.svg"
 rm "$mdx"
 echo "Published $slug ($((${#queue[@]} - 1)) left)."
